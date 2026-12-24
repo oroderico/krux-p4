@@ -44,9 +44,9 @@ def test_charge_has_no_battery(mocker, multiple_devices):
 
     manager = PowerManager()
 
-    # M5StickV, Amigo and Cube have battery
+    # M5StickV, Amigo, Cube and Wave 3.5 have battery
     # and calls get_battery_voltage
-    if board.config["type"] in ("amigo", "m5stickv", "cube"):
+    if board.config["type"] in ("amigo", "m5stickv", "cube", "wave_35"):
         manager.pmu.get_battery_voltage = mocker.MagicMock(return_value=0)
         assert not manager.has_battery()
         manager.pmu.get_battery_voltage.assert_called_once()

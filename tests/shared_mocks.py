@@ -494,6 +494,37 @@ def board_amigo():
     )
 
 
+def board_wave_35():
+    return mock.MagicMock(
+        config={
+            "type": "wave_35",
+            "lcd": {"height": 320, "width": 480, "invert": 0, "lcd_type": 0},
+            "sdcard": {},
+            "board_info": {
+                "BOOT_KEY": 35,
+                "I2C_SDA": 7,
+                "I2C_SCL": 8,
+                "CONNEXT_A": 32,
+                "CONNEXT_B": 33,
+            },
+            "krux": {
+                "pins": {
+                    "BUTTON_C": 35,
+                    "TOUCH_IRQ": 50,
+                    "I2C_SDA": 7,
+                    "I2C_SCL": 8,
+                    "BACKLIGHT": 28,
+                },
+                "display": {
+                    "touch": True,
+                    "font": [12, 24],
+                    "font_wide": [24, 24],
+                },
+            },
+        }
+    )
+
+
 def board_dock():
     return mock.MagicMock(
         config={
@@ -822,7 +853,7 @@ def mock_context(mocker):
             light=None,
         )
 
-    elif board.config["type"] == "amigo":
+    elif board.config["type"] in ("amigo", "wave_35"):
         return mocker.MagicMock(
             input=mocker.MagicMock(
                 touch=mocker.MagicMock(),

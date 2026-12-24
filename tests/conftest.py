@@ -3,6 +3,7 @@ import pytest
 from tests.shared_mocks import (
     DeflateIO,
     board_amigo,
+    board_wave_35,
     board_dock,
     board_cube,
     board_m5stickv,
@@ -139,6 +140,14 @@ def amigo(monkeypatch, mp_modules):
 
 
 @pytest.fixture
+def wave_35(monkeypatch, mp_modules):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "board", board_wave_35())
+    reset_krux_modules()
+
+
+@pytest.fixture
 def dock(monkeypatch, mp_modules):
     import sys
 
@@ -200,6 +209,7 @@ def embed_fire(monkeypatch, mp_modules):
         "yahboom",
         "wonder_mv",
         "wonder_k",
+        "wave_35",
     ]
 )
 def multiple_devices(request):

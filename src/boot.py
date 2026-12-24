@@ -49,6 +49,15 @@ def check_for_updates():
     except OSError:
         return
 
+    from krux.kboard import kboard
+
+    if kboard.has_ota_slots:
+        from ota_update import upgrade
+
+        if upgrade():
+            power_manager.shutdown()
+        return
+
     from krux import firmware
 
     if firmware.upgrade():

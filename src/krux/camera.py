@@ -30,6 +30,7 @@ OV2640_ID = 0x2642  # Lenses, vertical flip - Embed Fire
 OV7740_ID = 0x7742  # No lenses, no Flip - M5sitckV, Amigo
 GC0328_ID = 0x9D  # Dock
 GC2145_ID = 0x45  # Yahboom, WonderK
+OV5647_ID = 0x5647  # Waveshare ESP32-P4 3.5"
 
 QR_SCAN_MODE = 0
 ANTI_GLARE_MODE = 1
@@ -67,6 +68,11 @@ LUM_TH = {
     (GC0328_ID, ENTROPY_MODE): 0x80,
     (GC0328_ID, BINARY_GRID_MODE): 0x70,
     (GC0328_ID, ZOOMED_MODE): 0x55,
+    (OV5647_ID, QR_SCAN_MODE): (0x38, 0x68),
+    (OV5647_ID, ANTI_GLARE_MODE): (0x18, 0x28),
+    (OV5647_ID, ENTROPY_MODE): (0x38, 0x68),
+    (OV5647_ID, BINARY_GRID_MODE): (0x30, 0x58),
+    (OV5647_ID, ZOOMED_MODE): (0x30, 0x58),
 }
 
 
@@ -183,7 +189,13 @@ class Camera:
 
     def has_mode_control(self):
         """Returns whether the camera has anti-glare functionality"""
-        return self.cam_id in (OV7740_ID, OV2640_ID, GC2145_ID, GC0328_ID)
+        return self.cam_id in (
+            OV7740_ID,
+            OV2640_ID,
+            GC2145_ID,
+            GC0328_ID,
+            OV5647_ID,
+        )
 
     def luminosity_threshold(self):
         """Configures the luminosity thresholds for the camera"""
@@ -192,6 +204,7 @@ class Camera:
             OV2640_ID: self._config_ovxx40_lum,
             OV7740_ID: self._config_ovxx40_lum,  # Same as OV2640
             GC2145_ID: self._config_gc2145_lum,
+            OV5647_ID: self._config_ov5647_lum,
         }
 
         config_func = config_map.get(self.cam_id)
@@ -240,6 +253,19 @@ class Camera:
         sensor.__write_reg(0x0F, low)
         # Expected luminance level, default=0x50
         sensor.__write_reg(0x13, (low + high) // 2)
+
+    def _config_ov5647_lum(self):
+        low, high = LUM_TH[(self.cam_id, self.mode)]
+
+        # Exposure is stable between low and high, once it enters this range...
+        sensor.__write_reg(0x3A0F, high)
+        sensor.__write_reg(0x3A10, low)
+        # ... and until it leaves this one
+        sensor.__write_reg(0x3A1B, high)
+        sensor.__write_reg(0x3A1E, low)
+        # Beyond these it changes in bigger steps
+        sensor.__write_reg(0x3A11, min(high * 2, 0xFF))
+        sensor.__write_reg(0x3A1F, low // 2)
 
     def _gc2145_crop(self):
         sensor.run(0)
@@ -337,6 +363,9 @@ class Camera:
             sensor.__write_reg(0xD5, 0x00)
         elif self.cam_id == OV2640_ID:
             self._ov2640_crop()
+        elif self.cam_id == OV5647_ID:
+            sensor.set_framesize(sensor.VGA)
+            sensor.set_windowing((320, 240))
 
     def toggle_camera_mode(self):
         """Toggles anti-glare mode and returns the new state"""
@@ -353,6 +382,8 @@ class Camera:
                 sensor.run(1)
             elif self.cam_id == OV7740_ID:
                 sensor.__write_reg(0xD5, 0x30)
+            elif self.cam_id == OV5647_ID:
+                sensor.set_framesize(sensor.QVGA)
             sensor.skip_frames()
             # Go back to standard mode
             self.mode = QR_SCAN_MODE

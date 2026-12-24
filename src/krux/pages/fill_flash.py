@@ -88,7 +88,7 @@ class FillFlash(Page):
         # Keep the progress bar above the entropy estimation label
         offset_y = (
             BOTTOM_LINE
-            if kboard.is_amigo
+            if kboard.has_large_display
             else BOTTOM_LINE - 12 - (LABEL_LINES - 1) * FONT_HEIGHT
         )
 

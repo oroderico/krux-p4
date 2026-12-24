@@ -35,11 +35,20 @@ class KBoard:
         self.is_tzt = board.config["type"] == "tzt"
         self.is_wonder_k = board.config["type"] == "wonder_k"
         self.is_m5stickv = board.config["type"] == "m5stickv"
+        self.is_wave_35 = board.config["type"] == "wave_35"
         self.has_battery = False  # Variable to be set in Login Page
         self.has_touchscreen = board.config["krux"]["display"].get("touch", False)
         self.has_minimal_display = self.is_m5stickv or self.is_cube
+        # 320x480 screens, with room for text around a 320x240 camera image
+        self.has_large_display = self.is_amigo or self.is_wave_35
         self.can_control_brightness = any(
-            [self.is_cube, self.is_m5stickv, self.is_wonder_mv, self.is_wonder_k]
+            [
+                self.is_cube,
+                self.is_m5stickv,
+                self.is_wonder_mv,
+                self.is_wonder_k,
+                self.is_wave_35,
+            ]
         )
         self.can_flip_orientation = (
             self.is_yahboom or self.is_wonder_mv or self.is_wonder_k
@@ -48,6 +57,8 @@ class KBoard:
         self.has_backlight = "BACKLIGHT" in board.config["krux"]["pins"]
         self.has_encoder = "ENCODER" in board.config["krux"]["pins"]
         self.need_release_filter = self.has_encoder or self.is_cube
+        # Firmware slots are managed by the ESP32 bootloader, instead of Kboot
+        self.has_ota_slots = self.is_wave_35
 
 
 kboard = KBoard()

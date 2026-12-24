@@ -44,9 +44,10 @@ def register_device(device):
     global BUTTON_B
     global BUTTON_C
     project = devices.AMIGO if device == devices.PC else device
-    BOARD_CONFIG = load_file_as_module(
-        "board", "../firmware/MaixPy/projects/%s/builtin_py/board.py" % project
-    ).config
+    board_file = "../firmware/MaixPy/projects/%s/builtin_py/board.py" % project
+    if device == devices.WAVE_35:
+        board_file = "../firmware/esp32p4/boards/wave_35/py/board.py"
+    BOARD_CONFIG = load_file_as_module("board", board_file).config
     if "LED_W" in BOARD_CONFIG["krux"]["pins"]:
         del BOARD_CONFIG["krux"]["pins"]["LED_W"]
     if device == devices.PC:
@@ -63,6 +64,9 @@ def register_device(device):
         del BOARD_CONFIG["krux"]["pins"]["ENCODER"]
         BOARD_CONFIG["krux"]["pins"]["BUTTON_B"] = 37
         BOARD_CONFIG["krux"]["pins"]["BUTTON_C"] = 38
+    if device == devices.WAVE_35:
+        # replace the PMU button with a regular one in simulator
+        BOARD_CONFIG["krux"]["pins"]["BUTTON_B"] = 37
     BUTTON_B = BOARD_CONFIG["krux"]["pins"]["BUTTON_B"]
     if "BUTTON_C" in BOARD_CONFIG["krux"]["pins"]:
         BUTTON_C = BOARD_CONFIG["krux"]["pins"]["BUTTON_C"]

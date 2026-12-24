@@ -20,6 +20,7 @@ def test_initialize_sensors(mocker, multiple_devices):
         OV2640_ID,
         GC0328_ID,
         GC2145_ID,
+        OV5647_ID,
     )
 
     SENSORS_LIST = [
@@ -27,6 +28,7 @@ def test_initialize_sensors(mocker, multiple_devices):
         (OV2640_ID, "config_ov_2640"),
         (GC0328_ID, None),
         (GC2145_ID, "config_gc_2145"),
+        (OV5647_ID, None),
     ]
 
     n = 0
@@ -134,12 +136,13 @@ def test_toggle_mode(mocker, m5stickv):
         OV2640_ID,
         GC0328_ID,
         GC2145_ID,
+        OV5647_ID,
         QR_SCAN_MODE,
         ANTI_GLARE_MODE,
         ZOOMED_MODE,
     )
 
-    SENSORS_LIST = [OV7740_ID, OV2640_ID, GC0328_ID, GC2145_ID]
+    SENSORS_LIST = [OV7740_ID, OV2640_ID, GC0328_ID, GC2145_ID, OV5647_ID]
 
     for sensor_id in SENSORS_LIST:
         mocker.patch("krux.camera.sensor.get_id", lambda: sensor_id)
@@ -154,6 +157,35 @@ def test_toggle_mode(mocker, m5stickv):
             assert c.mode == ZOOMED_MODE
             c.toggle_camera_mode()
             assert c.mode == QR_SCAN_MODE
+
+
+def test_ov5647_modes(mocker, wave_35):
+    from krux.camera import Camera, OV5647_ID, ANTI_GLARE_MODE, ZOOMED_MODE
+
+    sensor = mocker.patch("krux.camera.sensor")
+    sensor.get_id.return_value = OV5647_ID
+    c = Camera()
+
+    def stable_range():
+        # Name mangling does not exist in MicroPython
+        writes = dict(x.args for x in sensor._Camera__write_reg.call_args_list)
+        assert writes[0x3A0F] == writes[0x3A1B]
+        assert writes[0x3A10] == writes[0x3A1E]
+        assert writes[0x3A1F] < writes[0x3A10] < writes[0x3A0F] < writes[0x3A11]
+        return writes[0x3A10], writes[0x3A0F]
+
+    normal = stable_range()
+    assert c.toggle_camera_mode() == ANTI_GLARE_MODE
+    assert stable_range()[1] < normal[0]
+    sensor.set_windowing.assert_not_called()
+
+    assert c.toggle_camera_mode() == ZOOMED_MODE
+    sensor.set_framesize.assert_called_with(sensor.VGA)
+    sensor.set_windowing.assert_called_once_with((320, 240))
+
+    c.toggle_camera_mode()
+    sensor.set_framesize.assert_called_with(sensor.QVGA)
+    assert stable_range() == normal
 
 
 def test_snapshot(mocker, multiple_devices):

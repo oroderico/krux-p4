@@ -42,9 +42,12 @@ class QRCodeCapture(Page):
     def __init__(self, ctx):
         super().__init__(ctx, None)
         self.ctx = ctx
-        self.progress_bar_offset_y = {"cube": 225, "m5stickv": 210, "amigo": 380}.get(
-            board.config["type"], 305
-        )
+        self.progress_bar_offset_y = {
+            "cube": 225,
+            "m5stickv": 210,
+            "amigo": 380,
+            "wave_35": 380,
+        }.get(board.config["type"], 305)
 
     def light_control(self):
         """Controls the light based on the user input"""
@@ -142,7 +145,9 @@ class QRCodeCapture(Page):
         start_time = time.ticks_ms()
         self.ctx.display.clear()
         offset_y = (
-            MINIMAL_PADDING if not kboard.is_amigo else BOTTOM_LINE - FONT_HEIGHT * 2
+            MINIMAL_PADDING
+            if not kboard.has_large_display
+            else BOTTOM_LINE - FONT_HEIGHT * 2
         )
         title_lines = self.ctx.display.draw_hcentered_text(
             t("Press PAGE to toggle mode"), offset_y

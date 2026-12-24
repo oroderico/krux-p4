@@ -32,6 +32,7 @@ WONDER_MV = "maixpy_wonder_mv"
 WONDER_K = "maixpy_wonder_k"
 TZT = "maixpy_tzt"
 EMBEDFIRE = "maixpy_embed_fire"
+WAVE_35 = "maixpy_wave_35"
 
 WINDOW_SIZES = {
     M5STICKV: (320, 640),
@@ -44,6 +45,7 @@ WINDOW_SIZES = {
     WONDER_K: (500, 650),
     TZT: (410,580),
     EMBEDFIRE: (500, 671),
+    WAVE_35: (360, 520),
 }
 
 
@@ -57,7 +59,7 @@ images = {}
 def load_image(device):
     device = with_prefix(device)
     # TODO: remove WONDER_K after img is ready
-    if device == PC or device == WONDER_K:
+    if device in (PC, WONDER_K, WAVE_35):
         return None
     if device not in images:
         images[device] = pg.image.load(
@@ -107,6 +109,11 @@ def screenshot_rect(device):
     screen = pg.display.get_surface()
     if device == PC:
         return screen.get_rect()
+    if device == WAVE_35:
+        # no device image, only the display
+        rect = pg.Rect(0, 0, 320, 480)
+        rect.center = screen.get_rect().center
+        return rect
 
     rect = load_image(device).get_rect()
     if device == M5STICKV:

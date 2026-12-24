@@ -79,6 +79,11 @@ class Input:
                 from krux.buttons import ButtonPage
 
                 self.page = ButtonPage(board.config["krux"]["pins"]["BUTTON_B"])
+            else:
+                # Boards where the lower button is the one wired to the PMU
+                from pmu import PMU_Button
+
+                self.page = PMU_Button()
 
             if "BUTTON_C" in board.config["krux"]["pins"]:
                 from krux.buttons import ButtonPagePrev

@@ -601,6 +601,8 @@ def test_fit_to_line_text(mocker, multiple_devices, mock_page_cls):
     ]
 
     curr_device = board.config["type"]
+    if curr_device == "wave_35":
+        curr_device = AMIGO  # same font and screen width
     max_chars_in_line = ctx.display.ascii_chars_per_line()
 
     n = 0
@@ -657,6 +659,8 @@ def test_fit_to_line_prefix(mocker, multiple_devices, mock_page_cls):
     ]
 
     curr_device = board.config["type"]
+    if curr_device == "wave_35":
+        curr_device = AMIGO  # same font and screen width
     device_type = curr_device if curr_device in (AMIGO, M5) else DOCK
     max_chars_in_line = ctx.display.ascii_chars_per_line()
 
@@ -733,6 +737,8 @@ def test_fit_to_line_not_crop_middle(mocker, multiple_devices, mock_page_cls):
     ]
 
     curr_device = board.config["type"]
+    if curr_device == "wave_35":
+        curr_device = AMIGO  # same font and screen width
     device_type = curr_device if curr_device in (AMIGO, M5) else DOCK
     max_chars_in_line = ctx.display.ascii_chars_per_line()
 

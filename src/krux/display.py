@@ -566,8 +566,8 @@ class Display:
         offset_x, offset_y = 0, 0
         region_x, region_y, region_w, region_h = 8, 0, 304, 240
 
-        if kboard.is_amigo:
-            offset_x = 40 if self.flipped_x_coordinates else 120
+        if kboard.has_large_display:
+            offset_x = 40 if self.flipped_x_coordinates or kboard.is_wave_35 else 120
             offset_y = 40
             region_x, region_y, region_w, region_h = 0, 0, 320, 240
         elif kboard.is_m5stickv:
@@ -578,7 +578,7 @@ class Display:
             region_x, region_y, region_w, region_h = 48, 0, 224, 240
 
         # Adjust for title if needed for boards with height < 320px
-        if title_lines and not kboard.is_amigo:
+        if title_lines and not kboard.has_large_display:
             message_height = DEFAULT_PADDING + FONT_HEIGHT * title_lines
             offset_x += message_height
             region_x += message_height
@@ -590,8 +590,12 @@ class Display:
                 region_w -= FONT_HEIGHT
 
         # Reserve room for text lines drawn below the image.
-        # Amigo and m5stickv already have enough free space.
-        if extra_bottom_lines and not kboard.is_amigo and not kboard.is_m5stickv:
+        # Large displays and m5stickv already have enough free space.
+        if (
+            extra_bottom_lines
+            and not kboard.has_large_display
+            and not kboard.is_m5stickv
+        ):
             region_w -= extra_bottom_lines * FONT_HEIGHT
 
         # Pass precomputed values as tuples

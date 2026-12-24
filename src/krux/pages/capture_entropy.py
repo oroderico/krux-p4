@@ -58,7 +58,7 @@ class CameraEntropy(Page):
         self.previous_measurement = UNKNOWN_ENTROPY
         self.stdev_index = 0
         self.y_label_offset = BOTTOM_LINE - (LABEL_LINES - 1) * FONT_HEIGHT
-        if kboard.is_amigo:
+        if kboard.has_large_display:
             self.y_label_offset = BOTTOM_PROMPT_LINE
         # Updated with how many lines the prefix actually took when it is drawn
         self.y_status_offset = self.y_label_offset + (LABEL_LINES - 1) * FONT_HEIGHT

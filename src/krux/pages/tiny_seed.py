@@ -795,7 +795,7 @@ class TinyScanner(Page):
                 page_seed_numbers = self._detect_and_draw_punches(img)
             if kboard.is_m5stickv:
                 img.lens_corr(strength=1.0, zoom=0.56)
-            if kboard.is_amigo:
+            if kboard.has_large_display:
                 lcd.display(img, oft=(80, 40))
             else:
                 lcd.display(img)

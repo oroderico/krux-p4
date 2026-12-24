@@ -211,6 +211,11 @@ elif (args.device == devices.EMBEDFIRE):
     mask_img = pg.image.load(
         os.path.join("assets", "maixpy_embed_fire_mask.png")
         ).convert_alpha()
+elif (args.device == devices.WAVE_35):
+    # no device image, so nothing to mask
+    device_screenshot_size = (320, 480)
+    mask_img = pg.Surface(device_screenshot_size, pg.SRCALPHA)
+    mask_img.fill((0, 0, 0, 0))
 # TODO: WONDER_K IMG
 # elif (args.device == devices.WONDER_K):
 #     device_screenshot_size = WONDER_K_SIZE

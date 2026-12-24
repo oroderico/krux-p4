@@ -63,7 +63,7 @@ class PMUController:
         pass
 
     def get_battery_voltage(self):
-        if BOARD_CONFIG["type"] in ("amigo", "m5stickv", "cube"):
+        if BOARD_CONFIG["type"] in ("amigo", "m5stickv", "cube", "wave_35"):
             return 3820
         return 0
 

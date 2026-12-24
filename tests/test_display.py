@@ -1043,6 +1043,11 @@ def test_render_image(mocker, multiple_devices):
         krux.display.lcd.display.assert_called_once_with(
             img, oft=(40, 40), roi=(0, 0, 320, 240)
         )
+    elif board.config["type"] == "wave_35":
+        # same place as on Amigo
+        krux.display.lcd.display.assert_called_once_with(
+            img, oft=(40, 40), roi=(0, 0, 320, 240)
+        )
     elif board.config["type"] == "dock":
         krux.display.lcd.display.assert_called_once_with(
             img, oft=(0, 0), roi=(8, 0, 304, 240)
@@ -1069,6 +1074,11 @@ def test_render_image_with_title(mocker, multiple_devices):
         assert krux.display.lcd.display.call_args.kwargs["oft"] == (24, 0)
         assert krux.display.lcd.display.call_args.kwargs["roi"] == (92, 52, 161, 135)
     elif board.config["type"] == "amigo":
+        krux.display.lcd.display.assert_called_once_with(
+            img, oft=(40, 40), roi=(0, 0, 320, 240)
+        )
+    elif board.config["type"] == "wave_35":
+        # same place as on Amigo
         krux.display.lcd.display.assert_called_once_with(
             img, oft=(40, 40), roi=(0, 0, 320, 240)
         )
@@ -1105,6 +1115,11 @@ def test_render_image_with_double_subtitle(mocker, multiple_devices):
         krux.display.lcd.display.assert_called_once_with(
             img, oft=(40, 40), roi=(0, 0, 320, 240)
         )
+    elif board.config["type"] == "wave_35":
+        # same place as on Amigo
+        krux.display.lcd.display.assert_called_once_with(
+            img, oft=(40, 40), roi=(0, 0, 320, 240)
+        )
     elif board.config["type"] == "cube":
         krux.display.lcd.display.assert_called_once_with(
             img, oft=(24, 0), roi=(72, 0, 186, 240)
@@ -1133,6 +1148,11 @@ def test_render_image_with_extra_bottom_line(mocker, multiple_devices):
         assert krux.display.lcd.display.call_args.kwargs["oft"] == (24, 0)
         assert krux.display.lcd.display.call_args.kwargs["roi"] == (92, 52, 161, 135)
     elif board.config["type"] == "amigo":
+        krux.display.lcd.display.assert_called_once_with(
+            img, oft=(40, 40), roi=(0, 0, 320, 240)
+        )
+    elif board.config["type"] == "wave_35":
+        # same place as on Amigo
         krux.display.lcd.display.assert_called_once_with(
             img, oft=(40, 40), roi=(0, 0, 320, 240)
         )

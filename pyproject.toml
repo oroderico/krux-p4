@@ -166,6 +166,7 @@ simulator-wonder-mv = "python simulator/simulator.py --device maixpy_wonder_mv"
 simulator-tzt = "python simulator/simulator.py --device maixpy_tzt"
 simulator-wonder-k = "python simulator/simulator.py --device maixpy_wonder_k"
 simulator-embed-fire = "python simulator/simulator.py --device maixpy_embed_fire"
+simulator-wave-35 = "python simulator/simulator.py --device maixpy_wave_35"
 # aliases
 simulator.ref = "simulator-amigo"
 simulator-m5.ref = "simulator-m5stickv"
