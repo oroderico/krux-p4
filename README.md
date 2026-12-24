@@ -1,3 +1,46 @@
+# Krux on ESP32-P4 (experimental port)
+
+> **Unofficial and unaudited. Testnet and throwaway mnemonics only.** For a working device, use the [official Krux project](https://github.com/selfcustody/krux).
+>
+> **Use at your own risk.** This is an experiment, not a product. It has not been audited, it comes with no warranty, and its authors are not responsible for lost funds. Never use it with real bitcoin.
+
+This is the same [Krux](https://github.com/selfcustody/krux), with the same screens and features, running on the ESP32-P4. Krux runs on the K210, a chip whose maker, Canaan, [closed the division behind it in June 2025](https://www.jonpeddie.com/news/k210-puts-risc-v-ai-on-the-edge-in-2018/). The first board is the [Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5).
+
+## Credits
+
+**All credit for Krux goes to its creators and contributors.** Everything that makes it a pleasure to use is their work: this port only puts it on another chip. To everyone at the [Krux project](https://github.com/selfcustody/krux): thank you for the fantastic work you have been doing. 🧡
+
+Thanks also to [odudex](https://github.com/odudex), whose [Kern](https://github.com/odudex/Kern) showed the way on this chip: the display, power and pin set-up of this port follow it.
+
+This port is not affiliated with or endorsed by either project. Please report problems with it here, not to them.
+
+## Status
+
+| Phase | Status |
+|---|---|
+| 0. Bring-up: MicroPython on the board, radio chip held in reset | ✅ Done |
+| 1. User interface: display, touch, menus, settings | ✅ Done |
+| 2. Cryptography: keys, hashes, encryption | ✅ Done |
+| 3. Camera, QR and SD card: **testnet MVP** | ✅ Done |
+| 4. Feature parity with the K210 | 🚧 In progress |
+| 5. Security review and upstream proposals | 🚧 In progress |
+
+**Works on the board:** signing by QR code and by SD card, stored mnemonics, settings, battery and power-off, tamper check, and the cryptography test vectors. Tinyseed, OneKey and Binary Grid plates were scanned from pictures.
+
+**Not confirmed yet:** printers, plates made of metal, the battery level over a full discharge, and the radio chip staying off, measured on the board.
+
+**Good to know:** there are no ready-made firmware files, you build your own. Updates from the SD card are off unless you build with your own key, so that nobody has to trust the author of this port.
+
+**[Full roadmap](ROADMAP.md)** · **[How to build and flash](firmware/esp32p4/README.md)**
+
+## Help wanted
+
+Printers (thermal and CNC) have not been tested on real hardware, because the author of this port has none. If you have one, please report how it goes.
+
+The original Krux README follows. Its instructions are for the K210 devices.
+
+---
+
 [![created at](https://img.shields.io/github/created-at/selfcustody/krux)](https://github.com/selfcustody/krux/commit/bb8e2d63e031417111ff7cb2b8877c10e19410be)
 [![downloads](https://img.shields.io/github/downloads/selfcustody/krux/total)](https://github.com/selfcustody/krux/releases)
 [![downloads (latest release)](https://img.shields.io/github/downloads/selfcustody/krux/latest/total)](https://github.com/selfcustody/krux/releases)
