@@ -1,0 +1,32 @@
+# After first_boot.py, with the same flash
+import os
+
+
+def steps():
+    from krux.krux_settings import Settings
+
+    user.shot("login")
+    user.expect("Load Mnemonic")  # no disclaimer this time
+    # A firmware.bin on the card is ignored: Krux's updater is for the K210
+    if "firmware.bin" in os.listdir("/sd"):
+        print("firmware.bin ignored")
+    assert Settings().hardware.display.brightness == "4"
+    user.choose("Tools")
+    yield
+    user.shot("tools")
+    user.choose("< Back")
+    yield
+    user.choose("About")
+    yield
+    user.shot("about")
+    user.tap(160, 200)
+    yield
+    user.shot("about-qr")
+    user.tap(160, 200)
+    yield
+    user.choose("Shutdown")
+    yield
+    user.shot("shutdown")
+    user.choose("Yes")
+    yield
+    raise AssertionError("still on")

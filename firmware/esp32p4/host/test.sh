@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Everything the PC build checks. Needs a Python with embit, pycryptodome and OpenCV
+# (PYTHON=..., default: the repository's .venv) and a build from host/build.sh.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+out="$(dirname "$here")/build/host-out"
+python="${PYTHON:-$here/../../../.venv/bin/python}"
+mkdir -p "$out/reboot"
+"$python" "$here/../selftest/make_vectors.py" "$out"
+OUT="$out" "$python" "$here/make_psbt.py"
+truncate -s 0 "$out/sd.img"
+truncate -s 8M "$out/sd.img"
+OUT="$out" "$python" "$here/make_frames.py" "$(dirname "$here")/build/host-wave_35/micropython"
+export SD="$out/sd.img"
+"$here/run.sh" vectors first_boot sign_sd camera crash
+"$here/run.sh" scan entropy plates tools fill_flash printers
+# The same flash and card after a power cycle
+mkdir -p "$out/filled"
+cp "$out/first_boot/flash.bin" "$out/reboot/flash.bin"
+cp "$out/fill_flash/flash.bin" "$out/filled/flash.bin"
+KEEP=1 "$here/run.sh" reboot filled
+
+# Updates from the SD card: the card and the flash go from each script to the next
+OUT="$out" "$python" "$here/make_update.py"
+export SD="$out/update.img" KRUX_PUBKEY="$(cat "$out/update_files/pubkey.txt")"
+truncate -s 0 "$SD"
+truncate -s 40M "$SD"
+mkdir -p "$out"/update_{refused,install,installed}
+cp "$out/update_files/flash.bin" "$out/update_refused/"
+KEEP=1 "$here/run.sh" update_refused
+cp "$out/update_files/flash.bin" "$out/update_install/"
+KEEP=1 "$here/run.sh" update_install
+grep -q "POWER OFF" "$out/update_install.log"
+cp "$out/update_install/flash.bin" "$out/update_installed/"
+KEEP=1 "$here/run.sh" update_installed
+# The same, but the new firmware is reset before it is ready for the user
+mkdir -p "$out"/update_{trial,undone}
+cp "$out/update_install/flash.bin" "$out/update_trial/"
+KEEP=1 "$here/run.sh" update_trial
+cp "$out/update_trial/flash.bin" "$out/update_undone/"
+KEEP=1 "$here/run.sh" update_undone

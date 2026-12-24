@@ -1,0 +1,11 @@
+# Name,   Type, SubType, Offset,   Size
+# The table sits at 0x10000 (not 0x8000) to leave room for a Secure Boot v2
+# bootloader later without moving anything else.
+# "vfs" holds the user data at the same address and size as the K210 SPIFFS
+# region (0xD00000, 3 MB).
+# There is no nvs partition, on purpose: nothing here uses it, and MicroPython
+# would write to it at boot, changing what "TC Flash Hash" shows.
+otadata,  data, ota,     0x1E000,  0x2000,
+ota_0,    app,  ota_0,   0x20000,  0x600000,
+ota_1,    app,  ota_1,   0x620000, 0x600000,
+vfs,      data, fat,     0xD00000, 0x300000,

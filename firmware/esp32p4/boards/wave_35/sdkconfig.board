@@ -1,0 +1,2 @@
+# Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5: this board needs DIO flash
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
