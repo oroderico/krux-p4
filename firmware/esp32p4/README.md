@@ -195,7 +195,10 @@ firmware disagree, it follows the K210:
 - `image` only has the functions that Krux uses.
 - Printers (thermal and CNC) have never been tested with real hardware. See below.
 - No radio: Wi-Fi, Bluetooth and the network stack are not compiled in, and the
-  ESP32-C6 on the board is held in reset from the start.
+  firmware holds the ESP32-C6 of the board in reset as soon as it starts. Before
+  that, for a moment at each power-up, the chip runs: the board has a resistor
+  (R25) that enables it until the firmware takes over. The same goes for the
+  download mode, entered with the BOOT button.
 - Updates from the SD card need a build with your own key. See [above](#update-from-the-sd-card).
 - `flash.erase()` only reaches the user data partition. Outside of it,
   `flash.write()` only accepts blank sectors, which lets Krux fill the unused

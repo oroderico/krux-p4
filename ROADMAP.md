@@ -22,7 +22,7 @@ The application in `src/krux` is kept, not rewritten. What changes is the layer 
 | Camera | OV5647 over MIPI-CSI |
 | Power | AXP2101, optional battery |
 | Storage | 16 MB flash, microSD |
-| Radio | None in the ESP32-P4. The board carries a separate ESP32-C6, which the port holds in reset |
+| Radio | None in the ESP32-P4. The board carries a separate ESP32-C6, which the port holds in reset once it starts. Until then, for a moment at power-up, the board itself enables it |
 
 ## Phases
 
@@ -83,6 +83,7 @@ Still to do:
 
 - [x] No Python console. If Krux stops with an error, it shows where, wipes the memory and restarts
 - [x] Confirmed on the board: a plain restart keeps the external RAM, and after an error none of 16384 marks was left in it
+- [ ] Hold the ESP32-C6 in reset already from the bootloader, to shorten the moment at power-up when it runs
 - [ ] Secure boot study, reproducible build, CI
 
 Known issue: with Krux's default touch threshold (22), the screen of this board registers touches by itself. Setting it to 70 stopped them.
