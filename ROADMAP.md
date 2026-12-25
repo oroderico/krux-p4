@@ -61,6 +61,7 @@ Tried by hand on one board, with chip v1.3:
 - [x] The tamper check flash hash gives the same words after a restart
 - [ ] The ESP32-C6 stays in reset, measured on its enable pin
 - [x] The [crypto self test](firmware/esp32p4/README.md#test-the-cryptography-on-a-board) passes, 92 checks out of 92: hashes, AES, BIP39, BIP32 and KEF vectors, and PSBTs that get the expected signatures
+- [ ] The same self test, now with 94 checks, after the update to libsecp256k1 0.8.0, and a testnet transaction signed with it
 - [ ] The battery icon follows the battery level as it discharges
 
 ### Phase 4 so far
