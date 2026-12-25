@@ -51,3 +51,10 @@ static mp_obj_t host_camera_load(mp_obj_t path) {
     return mp_obj_new_int(count);
 }
 MP_DEFINE_CONST_FUN_OBJ_1(host_camera_load_obj, host_camera_load);
+
+// camera_wipe(): what the board does to the images before it restarts
+static mp_obj_t host_camera_wipe(void) {
+    krux_camera_wipe();
+    return mp_const_none;
+}
+MP_DEFINE_CONST_FUN_OBJ_0(host_camera_wipe_obj, host_camera_wipe);

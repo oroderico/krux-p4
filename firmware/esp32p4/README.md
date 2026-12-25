@@ -87,7 +87,8 @@ Touchscreen > Touch Threshold** from 22 to 70.
 The OV5647 streams 800x800 pixels. The 480x640 in the middle, as seen in
 portrait, are what Krux shows, at half size, and QR codes are searched in them at
 full size. Zoomed mode uses the 240x320 in the middle. The frames are wiped when
-the camera stops, except for the last small image, which Krux may still need.
+the camera stops, except for the last small image, which Krux may still need. That
+one stays until the camera is used again or the board restarts.
 
 If it does not work, the console tells why at start-up, after `Camera not found`.
 
@@ -205,8 +206,9 @@ firmware disagree, it follows the K210:
   flash and never touches the bootloader or the firmware.
 - There is no Python prompt (REPL), and no compiler to run code that is not in the
   firmware. If Krux stops with an error, the screen shows the kind of error and
-  where it was, for 10 seconds. The Python memory is then wiped and the board
-  restarts. Please include what it says when reporting a problem.
+  where it was, for 10 seconds. The Python memory and the images of the camera are
+  then wiped and the board restarts. Please include what it says when reporting a
+  problem.
 - Messages still go out on the USB serial port. An error is shown there without its
   text, which could have data of the user. A crash of the native code restarts the
   board with no message, and without wiping the memory.

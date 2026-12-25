@@ -17,6 +17,10 @@ typedef int esp_err_t;
 #define heap_caps_aligned_alloc(align, size, caps) malloc(size)
 #define heap_caps_free(p) free(p)
 
+#define ESP_CACHE_MSYNC_FLAG_DIR_C2M 0
+#define ESP_CACHE_MSYNC_FLAG_UNALIGNED 0
+#define esp_cache_msync(p, size, flags) ((void)(p))
+
 typedef struct { uint64_t pin_bit_mask; int mode; } gpio_config_t;
 #define GPIO_MODE_OUTPUT 1
 #define GPIO_NUM_NC -1

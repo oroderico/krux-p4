@@ -9,7 +9,9 @@
 #include <string.h>
 
 #include "camera_hw.h"
+#include "esp_cache.h"
 #include "esp_heap_caps.h"
+#include "mbedtls/platform_util.h"
 #include "mod_image.h"
 #include "py/mperrno.h"
 #include "py/runtime.h"
@@ -90,6 +92,22 @@ static mp_obj_t camera_start(void) {
     return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_0(camera_start_obj, camera_start);
+
+static void wipe(void *buf, size_t size) {
+    if (buf != NULL) {
+        mbedtls_platform_zeroize(buf, size);
+        // Out of the cache and into the RAM
+        esp_cache_msync(buf, size, ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_UNALIGNED);
+    }
+}
+
+// Before a restart. The camera is stopped first, or it would go on writing frames.
+void krux_camera_wipe(void) {
+    krux_cam_stop();
+    krux_image_release_decoder();
+    wipe(image.luma, VIEW_W * 2 * VIEW_H * 2);
+    wipe(image.pixels, KRUX_IMAGE_WIDTH * KRUX_IMAGE_HEIGHT * 2);
+}
 
 // The last image stays, Krux hashes it after stopping the camera
 static mp_obj_t camera_stop(void) {

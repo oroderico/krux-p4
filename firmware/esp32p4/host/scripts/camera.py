@@ -71,6 +71,15 @@ def steps():
         values = [stats.l_stdev(), stats.a_stdev(), stats.b_stdev()]
         print(name, values)
         assert all(low <= v <= high for v in values)
+
+    # A restart leaves no image behind, even with the camera on
+    hostsim.camera_load(FRAMES + "seed.rgb565")
+    img = sensor.snapshot()
+    assert any(img.to_bytes()) and img.find_qrcodes()[0].payload() == words
+    hostsim.camera_wipe()
+    assert not any(img.to_bytes()), "the image is still there"
+    assert not img.find_qrcodes(), "the image for QR codes is still there"
+
     camera.stop_sensor()
     assert regs[0x0100] == 0
 

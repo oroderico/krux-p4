@@ -21,3 +21,6 @@ void krux_cam_stop(void);
 // The next frame, not returned before, or NULL if none comes in time. It stays
 // untouched until the next call.
 const uint16_t *krux_cam_frame(uint32_t timeout_ms);
+
+// Stops the camera and wipes every image it left in memory (mod_camera.c)
+void krux_camera_wipe(void);

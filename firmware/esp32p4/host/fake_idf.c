@@ -243,9 +243,11 @@ static mp_obj_t host_exit(mp_obj_t code) {
 static MP_DEFINE_CONST_FUN_OBJ_1(host_exit_obj, host_exit);
 
 extern const mp_obj_fun_builtin_fixed_t host_camera_load_obj;
+extern const mp_obj_fun_builtin_fixed_t host_camera_wipe_obj;
 
 static const mp_rom_map_elem_t hostsim_globals_table[] = {
     { MP_ROM_QSTR(MP_QSTR_camera_load), MP_ROM_PTR(&host_camera_load_obj) },
+    { MP_ROM_QSTR(MP_QSTR_camera_wipe), MP_ROM_PTR(&host_camera_wipe_obj) },
     { MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_hostsim) },
     { MP_ROM_QSTR(MP_QSTR_flash_load), MP_ROM_PTR(&host_flash_load_obj) },
     { MP_ROM_QSTR(MP_QSTR_flash_save), MP_ROM_PTR(&host_flash_save_obj) },

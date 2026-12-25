@@ -83,6 +83,8 @@ Still to do:
 
 - [x] No Python console. If Krux stops with an error, it shows where, wipes the memory and restarts
 - [x] Confirmed on the board: a plain restart keeps the external RAM, and after an error none of 16384 marks was left in it
+- [x] The last image of the camera, which may show a seed, is wiped before a restart too
+- [x] Confirmed on the board: a plain restart keeps the images of the camera, and nothing of them is left after Krux restarts, with the camera on or off
 - [ ] Hold the ESP32-C6 in reset already from the bootloader, to shorten the moment at power-up when it runs
 - [ ] Secure boot study, reproducible build, CI
 
