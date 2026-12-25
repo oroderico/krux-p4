@@ -224,5 +224,9 @@ values come from Espressif's `esp_lcd_st7796`, and those of the OV5647 from its
 `esp_cam_sensor` (both Apache-2.0). The functions of `image` behave as those of
 [OpenMV](https://github.com/openmv/openmv)'s imlib (MIT), which MaixPy uses.
 
+[kkdao](https://github.com/kkdao/krux/tree/p4/port), who has another port of Krux to
+this chip, found and first fixed two faults of the K210's `qrcode` module, which
+`modules/krux_libs/mod_qrcode.c` avoids.
+
 The notices of the MIT projects are in [licenses/MIT.txt](licenses/MIT.txt), and the
 Apache-2.0 text is in [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt).

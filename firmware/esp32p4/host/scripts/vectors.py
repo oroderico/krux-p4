@@ -73,8 +73,30 @@ def check_deflate():
     assert (d.read(4), d.read(), d.read()) == (b"krux", b"krux" * 8, b"")
 
 
+def check_qrcode():
+    """The limits of a QR code, whatever the length of the data"""
+    import qrcode
+
+    def size(data):
+        try:
+            return len(qrcode.encode(data))
+        except ValueError:
+            return None
+
+    largest = (177 * 177 + 7) // 8
+    for unit, most in (("7", 7089), ("A", 4296), ("a", 2953), (b"\x00", 2953)):
+        assert size(unit * most) == largest, (unit, size(unit * most))
+        for length in (most + 1, 3918, 3919, 20000):
+            assert length <= most or size(unit * length) is None, (unit, length)
+    # Row by row, the last bit is the corner at the bottom right. The mask, which is
+    # made of the same bits for both, is what changes it here.
+    corners = {qrcode.encode(str(n))[-1] for n in range(40)}
+    assert corners == {0, 1}, corners
+
+
 def steps():
     check_crypto()
+    check_qrcode()
     check_deflate()
     check_flash()
     yield
