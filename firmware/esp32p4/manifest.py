@@ -31,7 +31,6 @@ EMBIT_EXCLUDED = (
     "embit/wordlists/slip39.py",
     "embit/util/prebuilt/",
     "embit/util/ctypes_secp256k1.py",
-    "embit/util/py_secp256k1.py",
     "embit/util/py_ripemd160.py",
 )
 

@@ -24,12 +24,13 @@
 #include "py/runtime.h"
 
 // Error messages were plain strings, now they are a distinct type
-static inline MP_NORETURN void krux_raise_value_error(const char *msg) {
-    mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("%s"), msg);
+static inline MP_NORETURN void krux_raise_msg(const mp_obj_type_t *type, const char *msg) {
+    mp_raise_msg_varg(type, MP_ERROR_TEXT("%s"), msg);
 }
 #undef MP_ERROR_TEXT
 #define MP_ERROR_TEXT(x) (x)
-#define mp_raise_ValueError(msg) krux_raise_value_error(msg)
+#define mp_raise_ValueError(msg) krux_raise_msg(&mp_type_ValueError, msg)
+#define mp_raise_msg(type, msg) krux_raise_msg(type, msg)
 
 // The type argument was replaced by one function per type
 static inline mp_obj_t krux_obj_from_vstr(const mp_obj_type_t *type, vstr_t *vstr) {
