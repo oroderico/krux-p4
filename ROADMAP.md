@@ -24,7 +24,7 @@ The application in `src/krux` is kept, not rewritten. What changes is the layer 
 | Storage | 16 MB flash, microSD |
 | Radio | None in the ESP32-P4. The board carries a separate ESP32-C6, which the port holds in reset once it starts. Until then, for a moment at power-up, the board itself enables it |
 
-Second target: Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 (`wave_43`). Its display and touch are written and pass on the PC build, but **have not run on a board yet**. Battery and printers are still to do. [What is different](firmware/esp32p4/README.md#the-43-inch-board).
+Second target: Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 (`wave_43`). Confirmed on a board with chip v1.3: the picture is right and steady, touches land where they should, brightness changes and the BOOT button goes to the next item. The camera and the SD card have not been tried on it yet. Battery and printers are still to do. [What is different](firmware/esp32p4/README.md#the-43-inch-board).
 
 ## Phases
 

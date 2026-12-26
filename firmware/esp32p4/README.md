@@ -10,7 +10,7 @@ shims with the interface of their MaixPy counterparts, and board definitions.
 | Board | Name | Status |
 |---|---|---|
 | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5 | `wave_35` | starts on hardware (chip v1.3): display, touch, buttons, camera and signing by QR code run; see the [roadmap](../../ROADMAP.md#confirmed-on-the-board) |
-| Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 | `wave_43` | **not started on hardware yet**; display and touch are written, see [below](#the-43-inch-board) |
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 | `wave_43` | starts on hardware (chip v1.3): display, touch and brightness work. Camera and SD card not tried yet, see [below](#the-43-inch-board) |
 
 ## Layout
 
@@ -82,7 +82,8 @@ On `wave_35`, from top to bottom: BOOT goes back an item, RESET restarts the
 board, PWR goes forward. Items are selected with the touch screen. Holding PWR
 for several seconds turns the board off.
 
-On `wave_43`, BOOT goes forward, and it is the only button that Krux reads.
+On `wave_43`, BOOT goes forward, and it is the only button that Krux reads. It is the
+one in the middle, between one that Krux does not see and RESET.
 
 ## Touch
 
