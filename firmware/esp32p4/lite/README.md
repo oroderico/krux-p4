@@ -58,13 +58,49 @@ the flash.
 The files here take the place of Krux's own ones of the same name. The menus are filtered
 by `kboard.is_lite`.
 
+## Memory: the hard part
+
+The ESP32-S3 has only 512 KB of memory inside. **That is not enough for Krux: the board
+must have PSRAM.** This one has 8 MB of it, outside the processor core and slower. An
+ESP32-S3 board without PSRAM cannot run this firmware, which stops at start without it.
+
+| Where | What | Size |
+|---|---|---|
+| Internal | ring that receives the camera image | 30 KB |
+| Internal | stripe that goes to the display | 25 KB |
+| PSRAM | three camera frames of 480x640 | 1.8 MB |
+| PSRAM | the memory of Python, where the transactions are | grows as needed |
+
+Two things that went wrong because of it, for whoever ports this to another board:
+
+- **The camera cannot write straight to the PSRAM.** It does not wait, and bytes got lost
+  whenever the display or the QR decoder used the PSRAM: 25 of 25 frames were damaged.
+  Through the ring in the internal memory, none of 75 was.
+- **`CONFIG_SPIRAM_USE_MALLOC` is needed.** With `CONFIG_SPIRAM_USE_CAPS_ALLOC`, Python was
+  left with about 200 KB.
+
+How large a transaction can be, with Native Segwit inputs that carry their previous
+transactions:
+
+| Inputs | Size of the PSBT | On the board | On the PC build |
+|---|---|---|---|
+| 1 | under 1 KB | signed, signature checked | signed, signature checked |
+| 100 | 36 KB | signed, signatures not checked | 100 valid signatures. Enough with 2 MB for Python, not with 1 MB |
+| 250 | 90 KB | not tried | signed, with 4 MB for Python |
+
+The PC build is a 64 bit program, so its figures are only a guide. **Not measured on the
+board:** how much memory is left at the worst moment, and how long signing takes. The
+watchdog restarts the device after 30 seconds without an answer, so time may be the limit
+before memory is.
+
 ## State on `wave_s3_2`
 
 Screen, touch, turning off and reading a QR code with the camera work on the board, and
 the crypto self test passes there (`./build.sh --selftest wave_s3_2`). A single-sig Native
 Segwit test transaction was signed on it over QR codes, with the same signature as embit
-makes on a PC, and a transaction with testnet coins that it signed was broadcast. The
-battery has not been tried.
+makes on a PC, and a transaction with testnet coins that it signed was broadcast. One
+with 100 inputs, read from an animated QR code, was signed too. The battery has not been
+tried.
 
 The font is Terminus Bold 10x20 (OFL), written by `boards/wave_s3_2/make_font.py`: the
 8x16 of the other boards with a screen of this size is too small to read at 2 inches.
