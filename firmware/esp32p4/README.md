@@ -101,8 +101,8 @@ bottom. What is different:
 - There is no power chip. Krux only knows the voltage of the battery: the icon shows a
   rough charge, is never green, and can look full while the battery still charges.
 - Krux cannot turn the board off. **Shutdown** restarts it, with no mnemonic loaded.
-  According to Waveshare, holding the POWER button for 2 seconds turns it off, and a short
-  press turns it on.
+  On battery, holding the POWER button for 2 seconds turns it off, and a short press turns
+  it on.
 - With a battery, the board restarts when the USB cable is removed, and the mnemonic has to
   be loaded again. In its schematic, USB power keeps the converter of the battery off, so
   there is no power for a moment until that one starts.
