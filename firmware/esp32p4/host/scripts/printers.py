@@ -4,6 +4,7 @@
 def steps():
     import qrcode
     import umachine
+    from board import config
     from krux.krux_settings import Settings
     from krux.printers import create_printer
 
@@ -40,6 +41,10 @@ def steps():
     printer.driver = "thermal/adafruit"
     umachine.UART.device = thermal
     yield from print_test()
+    if not config["board_info"]["FREE_PINS"]:
+        user.expect("ValueError")
+        assert umachine.UART.opened is None
+        return
     assert umachine.UART.opened == (2, 9600, 32, 33), umachine.UART.opened
     start = received.find(b"\x1dv0\x03")
     assert bytes(received[:start]) == title.encode() + b"\n\n", bytes(received[:start])

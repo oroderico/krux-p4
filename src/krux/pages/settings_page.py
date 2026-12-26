@@ -414,7 +414,7 @@ class SettingsPage(Page):
                 kboard.is_cube
                 or kboard.is_wonder_mv
                 or kboard.is_wonder_k
-                or kboard.is_wave_35
+                or kboard.is_esp32p4
             ):
                 self.ctx.display.gpio_backlight_ctrl(new_category)
             elif kboard.is_m5stickv:

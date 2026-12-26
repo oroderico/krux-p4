@@ -4,14 +4,18 @@
 #   host/run.sh script...     results: build/host-out/<script>.png and .log
 #
 # Each script starts from an empty flash. "KEEP=1" keeps the previous contents,
-# as after a reboot. SD=file uses an SD card image.
+# as after a reboot. SD=file uses an SD card image. BOARD=name plays them on another
+# board, with results in build/host-out-<name>/.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 build="$(dirname "$here")/build"
-program="$build/host-wave_35/micropython"
+board="${BOARD:-wave_35}"
+program="$build/host-$board/micropython"
+results="$build/host-out"
+[ "$board" = wave_35 ] || results+="-$board"
 
 play() {
-    local name="$1" out="$build/host-out/$1" rc=0
+    local name="$1" out="$results/$1" rc=0
     mkdir -p "$out"
     [ "${KEEP:-0}" = 1 ] || : > "$out/flash.bin"
     find "$out" -name '*.ppm' -delete

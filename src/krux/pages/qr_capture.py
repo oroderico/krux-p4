@@ -47,6 +47,7 @@ class QRCodeCapture(Page):
             "m5stickv": 210,
             "amigo": 380,
             "wave_35": 380,
+            "wave_43": 380,
         }.get(board.config["type"], 305)
 
     def light_control(self):

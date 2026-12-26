@@ -14,7 +14,10 @@ random.seed(2)
 CURVE_ORDER = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 
 
-def image(device="wave_35", version="26.11.0-p4.2", chip=18, revision=0, size=300001):
+BOARD = os.environ.get("BOARD", "wave_35")
+
+
+def image(device=BOARD, version="26.11.0-p4.2", chip=18, revision=0, size=300001):
     """Something with the header of an ESP32-P4 application"""
     header = struct.pack(
         "<BBBBI4sHBHH5s", 0xE9, 1, 0, 0, 0, b"", chip, 0, revision, 199, b""
@@ -62,7 +65,7 @@ save("other_key", image(), "other.pem")
 save("same_version", image(version="26.11.0-p4.1"))
 save("older", image(version="26.03.0-p4.9"))
 save("beta", image(version="26.11.beta1-p4.9"))
-save("other_device", image(device="wave_43"))
+save("other_device", image(device="other"))
 save("other_chip", image(chip=9))
 save("v3_silicon", image(revision=300))
 save("not_firmware", random.randbytes(5000))

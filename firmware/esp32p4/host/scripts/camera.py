@@ -14,6 +14,11 @@ def steps():
 
     camera = user.ctx.camera
     regs = umachine.camera.regs
+
+    def meter():
+        """Weights of the zones the exposure is measured in"""
+        return bytes(regs[0x5688 + i] for i in range(8))
+
     assert camera.cam_id == 0x5647
     assert regs[0x0100] == 0, "streaming before it is used"
     assert (regs[0x3A10], regs[0x3A0F]) == (0x38, 0x68)
@@ -60,9 +65,13 @@ def steps():
 
     camera.toggle_camera_mode()
     assert regs[0x3A0F] == 0x28
+    assert meter() == b"\x11" * 8
     assert camera.toggle_camera_mode() == ZOOMED_MODE
+    # Only the zones in the middle, those in view: 5, 6, 9 and 10
+    assert meter() == b"\x00\x00\x10\x01\x10\x01\x00\x00"
     assert scan("compact") == [compact]
     camera.toggle_camera_mode()
+    assert meter() == b"\x11" * 8
     assert scan("seed") == [words]
 
     for name, low, high in (("colourful", 11, 99), ("dark", 0, 0)):

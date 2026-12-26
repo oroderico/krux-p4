@@ -567,7 +567,7 @@ class Display:
         region_x, region_y, region_w, region_h = 8, 0, 304, 240
 
         if kboard.has_large_display:
-            offset_x = 40 if self.flipped_x_coordinates or kboard.is_wave_35 else 120
+            offset_x = 40 if self.flipped_x_coordinates or kboard.is_esp32p4 else 120
             offset_y = 40
             region_x, region_y, region_w, region_h = 0, 0, 320, 240
         elif kboard.is_m5stickv:

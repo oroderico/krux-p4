@@ -975,7 +975,9 @@ def test_touch_damaged(mocker, amigo):
     assert not input.touch_event()
 
 
-def test_touch_held_at_start_stays_on(mocker, wave_35):
+@pytest.mark.parametrize("board_name", ["wave_35", "wave_43"])
+def test_touch_held_at_start_stays_on(mocker, request, board_name):
+    request.getfixturevalue(board_name)
     from krux.input import Input, PRESSED
     from krux.kboard import kboard
 

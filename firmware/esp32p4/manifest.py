@@ -20,8 +20,7 @@ for shim in (
     module(shim, base_path=KRUX_ROOT + "/firmware/esp32p4/shims")
 
 module("signer.py", base_path=KRUX_ROOT + "/firmware/esp32p4")
-module("board.py", base_path="$(BOARD_DIR)/py")
-module("pmu.py", base_path="$(BOARD_DIR)/py")
+include("$(BOARD_DIR)/manifest.py")
 
 # Same parts of embit that the K210 build removes (see the Dockerfile)
 EMBIT_EXCLUDED = (

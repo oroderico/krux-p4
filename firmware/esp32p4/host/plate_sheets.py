@@ -26,7 +26,7 @@ def sheet(title, kind, words, side):
     """One page: title, plate in its frame, and the words it holds"""
     page = Image.new("L", A4, 255)
     draw = ImageDraw.Draw(page)
-    art = draw_plate(kind, words, side, metal=255, line=205, hole=0)
+    art = draw_plate(kind, words, side, metal=255, line=205, hole=0, dot=0.49)
     art = Image.fromarray(art.astype(np.uint8))
     width = round(PLATE_HEIGHT * art.width / art.height)
     art = art.resize((width, PLATE_HEIGHT), Image.Resampling.LANCZOS)

@@ -72,6 +72,8 @@ target_sources(usermod_krux INTERFACE
     ${KRUX_MODULES_DIR}/mod_lcd.c
     ${KRUX_MODULES_DIR}/mod_ucryptolib.c
     ${KRUX_MODULES_DIR}/mod_uhashlib_hw.c
+    ${KRUX_MODULES_DIR}/panel_dsi.c
+    ${KRUX_MODULES_DIR}/panel_spi.c
 )
 target_include_directories(usermod_krux INTERFACE
     ${KRUX_MODULES_DIR}
@@ -81,6 +83,6 @@ target_include_directories(usermod_krux INTERFACE
     ${KRUX_K210_SRC}/qrcode/qrcodegen
 )
 target_link_libraries(usermod_krux INTERFACE krux_secp256k1 krux_ur krux_crypto krux_quirc krux_lab
-    idf::esp_driver_cam idf::esp_driver_isp idf::esp_mm)
+    idf::esp_driver_cam idf::esp_driver_isp idf::esp_lcd idf::esp_mm)
 
 target_link_libraries(usermod INTERFACE usermod_krux)
