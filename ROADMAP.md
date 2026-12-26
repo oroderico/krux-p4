@@ -81,6 +81,8 @@ Written, and passing on the PC build with simulated images:
 Still to do:
 
 - [ ] Plates made of metal, whose glare and shadows a picture does not have
+- [ ] Plates of 24 words, scanned on a board. They pass on the PC build, and those of 12 words were read on both boards
+- [ ] Multisig, on a board. Every transaction broadcast so far was signed with a single key
 - [ ] Printers with real hardware. **Not tested on real hardware**: the author of this port has none, so someone who does has to confirm them
 
 ### Phase 5 so far
