@@ -31,19 +31,43 @@ does next is to run boot.py again and to open a Python console.
 import sys
 import _system
 
+MOUNT_TRIES = 3
+
+
+def has_files(part):
+    """Tells if there was ever a file system here: littlefs writes its name at the
+    start of its first two blocks. What cannot be read counts as one."""
+    start = bytearray(32)
+    for block in (0, 1):
+        try:
+            part.readblocks(block, start, 0)
+        except OSError:
+            return True
+        if b"littlefs" in start:
+            return True
+    return False
+
 
 def mount_flash():
-    """Mounts the internal storage, formatting it when there is nothing valid"""
+    """Mounts the internal storage, formatting it when there is none: on the first
+    boot, or after Krux erased the user data and rebooted. One that is there but does
+    not mount has the mnemonics of the user, so it stays as it is. Returns False then.
+    This is from kkdao's ESP32-P4 port."""
     import vfs
     from esp32 import Partition
 
     part = Partition.find(Partition.TYPE_DATA, label="vfs")[0]
-    try:
-        vfs.mount(vfs.VfsLfs2(part), "/flash")
-    except OSError:
-        # First boot, or Krux erased the user data and rebooted
-        vfs.VfsLfs2.mkfs(part)
-        vfs.mount(vfs.VfsLfs2(part), "/flash")
+    for _ in range(MOUNT_TRIES):
+        try:
+            vfs.mount(vfs.VfsLfs2(part), "/flash")
+            return True
+        except OSError:
+            pass
+    if has_files(part):
+        return False
+    vfs.VfsLfs2.mkfs(part)
+    vfs.mount(vfs.VfsLfs2(part), "/flash")
+    return True
 
 
 def start():
@@ -58,11 +82,20 @@ def start():
     # The battery indicator runs in a thread and draws on the screen from there
     _thread.stack_size(16 * 1024)
 
-    mount_flash()
+    mounted = mount_flash()
 
     from machine import SDCard
 
     SDCard.remount()
+
+    if not mounted:
+        from crash import show
+
+        # After the SD card, where the settings may be
+        show(
+            "Storage not readable\n\nSaved mnemonics and settings were not loaded."
+            " Nothing was erased.\n\nRestart to try again"
+        )
 
     # pylint: disable=unused-import
     import boot

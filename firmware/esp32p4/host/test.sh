@@ -12,7 +12,7 @@ truncate -s 0 "$out/sd.img"
 truncate -s 8M "$out/sd.img"
 OUT="$out" "$python" "$here/make_frames.py" "$(dirname "$here")/build/host-wave_35/micropython"
 export SD="$out/sd.img"
-"$here/run.sh" vectors first_boot sign_sd camera crash
+"$here/run.sh" vectors first_boot sign_sd camera crash storage
 "$here/run.sh" scan entropy plates tools fill_flash printers
 # The same flash and card after a power cycle
 mkdir -p "$out/filled"

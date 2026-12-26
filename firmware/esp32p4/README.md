@@ -205,6 +205,10 @@ firmware disagree, it follows the K210:
 - `flash.erase()` only reaches the user data partition. Outside of it,
   `flash.write()` only accepts blank sectors, which lets Krux fill the unused
   flash and never touches the bootloader or the firmware.
+- The storage of settings and mnemonics is only formatted when there is none, as on
+  the first boot. If it is there but cannot be read, the screen says so for 10 seconds
+  and Krux starts without it. Restart to try again, or start over with
+  *Tools > Flash Tools > Erase User's Data*.
 - There is no Python prompt (REPL), and no compiler to run code that is not in the
   firmware. If Krux stops with an error, the screen shows the kind of error and
   where it was, for 10 seconds. The Python memory and the images of the camera are
@@ -227,7 +231,8 @@ values come from Espressif's `esp_lcd_st7796`, and those of the OV5647 from its
 
 [kkdao](https://github.com/kkdao/krux/tree/p4/port), who has another port of Krux to
 this chip, found and first fixed two faults of the K210's `qrcode` module, which
-`modules/krux_libs/mod_qrcode.c` avoids.
+`modules/krux_libs/mod_qrcode.c` avoids. The idea of keeping a storage that cannot be
+read is from there too.
 
 The notices of the MIT projects are in [licenses/MIT.txt](licenses/MIT.txt), and the
 Apache-2.0 text is in [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt).
