@@ -29,9 +29,10 @@ compile() { # name flags... -- sources...
     done
     for pid in "${pids[@]}"; do wait "$pid"; done
 }
-secp="$k210/secp256k1-embedded"
-compile secp -DHAVE_CONFIG_H -I"$p4/modules/secp256k1" -I"$secp/secp256k1" -I"$secp/secp256k1/src" -I"$secp/mpy/config" \
-    -- "$secp/secp256k1/src/secp256k1.c" "$secp/mpy/config/ext_callbacks.c"
+secp="$k210/secp256k1/secp256k1"
+compile secp -DENABLE_MODULE_RECOVERY=1 -DENABLE_MODULE_EXTRAKEYS=1 -DENABLE_MODULE_SCHNORRSIG=1 \
+    -DECMULT_WINDOW_SIZE=4 -DCOMB_BLOCKS=2 -DCOMB_TEETH=5 -DUSE_EXTERNAL_DEFAULT_CALLBACKS -I"$secp" \
+    -- "$secp"/src/{secp256k1,precomputed_ecmult,precomputed_ecmult_gen}.c
 compile ur -I"$k210/bc-ur" -I"$k210/bc-ur/src" -- "$k210"/bc-ur/src/*.c
 compile urtypes -I"$k210/bc-ur" -I"$k210/bc-ur/src" -- "$k210"/bc-ur/src/types/*.c
 compile ursha -I"$k210/bc-ur" -I"$k210/bc-ur/src" -- "$k210/bc-ur/src/sha256/sha256.c"

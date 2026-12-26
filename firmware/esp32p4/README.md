@@ -58,7 +58,8 @@ If the board is not found, hold BOOT while connecting the cable.
 ## Test without a board
 
 ```bash
-(cd ../.. && uv sync)   # once: the scripts use the Python of the repository's .venv
+# Once, and after each update: the scripts use the Python of the repository's .venv
+(cd ../.. && uv sync && uv run poe secp256k1-build)
 host/build.sh && host/test.sh
 ```
 
@@ -166,7 +167,7 @@ These commands show them all:
 ```bash
 git remote add upstream https://github.com/selfcustody/krux
 git fetch upstream
-git diff upstream/main...HEAD -- src
+git diff upstream/develop...HEAD -- src
 ```
 
 | File in `src/` | Change | Why |

@@ -172,7 +172,13 @@ def run(display, vectors):
     from krux.wdt import wdt
 
     vectors = vectors + [["kef", v] for v in kef.VERSIONS if kef.VERSIONS[v]]
-    for name in ("multi_layer_decrypt", "hw_acc_hashing", "deflate_compression"):
+    for name in (
+        "multi_layer_decrypt",
+        "hw_acc_hashing",
+        "deflate_compression",
+        "ecdsa_signatures",
+        "schnorr_signatures",
+    ):
         vectors.append(["krux", name])
     display.clear()
     display.draw_hcentered_text("Crypto self test", FONT_HEIGHT)

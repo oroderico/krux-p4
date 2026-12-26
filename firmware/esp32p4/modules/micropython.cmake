@@ -5,17 +5,17 @@ set(KRUX_MODULES_DIR ${CMAKE_CURRENT_LIST_DIR})
 set(KRUX_K210_SRC ${CMAKE_CURRENT_LIST_DIR}/../../MaixPy/components/micropython/port/src)
 
 # Plain C libraries, apart so that their generic header names stay private
+set(KRUX_SECP256K1 ${KRUX_K210_SRC}/secp256k1/secp256k1)
 add_library(krux_secp256k1 STATIC
-    ${KRUX_K210_SRC}/secp256k1-embedded/secp256k1/src/secp256k1.c
-    ${KRUX_K210_SRC}/secp256k1-embedded/mpy/config/ext_callbacks.c
+    ${KRUX_SECP256K1}/src/secp256k1.c
+    ${KRUX_SECP256K1}/src/precomputed_ecmult.c
+    ${KRUX_SECP256K1}/src/precomputed_ecmult_gen.c
 )
-target_include_directories(krux_secp256k1 PRIVATE
-    ${KRUX_MODULES_DIR}/secp256k1
-    ${KRUX_K210_SRC}/secp256k1-embedded/secp256k1
-    ${KRUX_K210_SRC}/secp256k1-embedded/secp256k1/src
-    ${KRUX_K210_SRC}/secp256k1-embedded/mpy/config
-)
-target_compile_definitions(krux_secp256k1 PRIVATE HAVE_CONFIG_H)
+target_include_directories(krux_secp256k1 PRIVATE ${KRUX_SECP256K1})
+# The options of the K210 build. host/build.sh has them too.
+target_compile_definitions(krux_secp256k1 PRIVATE
+    ENABLE_MODULE_RECOVERY=1 ENABLE_MODULE_EXTRAKEYS=1 ENABLE_MODULE_SCHNORRSIG=1
+    ECMULT_WINDOW_SIZE=4 COMB_BLOCKS=2 COMB_TEETH=5 USE_EXTERNAL_DEFAULT_CALLBACKS)
 target_compile_options(krux_secp256k1 PRIVATE -O2 -w)
 
 file(GLOB KRUX_UR_SOURCES
@@ -76,7 +76,7 @@ target_sources(usermod_krux INTERFACE
 target_include_directories(usermod_krux INTERFACE
     ${KRUX_MODULES_DIR}
     ${KRUX_MODULES_DIR}/compat
-    ${KRUX_K210_SRC}/secp256k1-embedded/secp256k1
+    ${KRUX_SECP256K1}
     ${KRUX_K210_SRC}/bc-ur
     ${KRUX_K210_SRC}/qrcode/qrcodegen
 )
