@@ -35,7 +35,8 @@ void krux_panel_command(uint8_t cmd, const uint8_t *data, size_t len);
 // Shows w x h pixels, in RGB565 with the bytes swapped, that fit the screen
 void krux_panel_write(int x, int y, int w, int h, const uint16_t *pixels);
 
-// Forgets the picture, which may show a seed
+// Forgets the picture, which may show a seed. Only for before a restart: a panel without
+// a memory of its own is turned off.
 void krux_panel_wipe(void);
 
 static inline void krux_panel_check(int err) {

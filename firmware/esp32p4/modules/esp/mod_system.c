@@ -24,8 +24,8 @@
 
 // No Python code can run after this starts, in any thread: it holds the GIL
 static MP_NORETURN void wipe_and_restart(void) {
+    krux_panel_wipe(); // first, as it may turn the screen off
     krux_camera_wipe(); // needs the heap as it is, for the interrupts meanwhile
-    krux_panel_wipe();
     for (mp_state_mem_area_t *area = &MP_STATE_MEM(area); area != NULL; area = area->next) {
         const size_t size = area->gc_pool_end - area->gc_pool_start;
         memset(area->gc_pool_start, 0, size);

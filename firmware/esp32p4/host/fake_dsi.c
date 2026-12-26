@@ -82,6 +82,7 @@ esp_err_t esp_lcd_panel_io_tx_param(esp_lcd_panel_io_handle_t io, int cmd, const
         case 0x11: awake = true; break;
         case 0x20: inverted = false; break;
         case 0x21: inverted = true; break;
+        case 0x28: on = false; break;
         case 0x29: on = true; break;
     }
     return ESP_OK;

@@ -28,6 +28,7 @@
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_ops.h"
 #include "esp_ldo_regulator.h"
+#include "esp_rom_sys.h"
 #include "panel.h"
 #include "py/mperrno.h"
 #include "py/mphal.h"
@@ -37,6 +38,8 @@
 #define PANEL_W KRUX_PANEL_WIDTH
 #define PANEL_H KRUX_PANEL_HEIGHT
 _Static_assert(W % 2 == 0 && W * 3 / 2 == PANEL_W && (H * 3 + 1) / 2 == PANEL_H, "the scale is 1.5");
+
+#define FRAME_US (20000) // a bit more than what a frame takes
 
 #define DRAWING_BYTES (W * H * 2)
 #define FRAME_BYTES (PANEL_W * PANEL_H * 2)
@@ -48,6 +51,7 @@ _Static_assert(W % 2 == 0 && W * 3 / 2 == PANEL_W && (H * 3 + 1) / 2 == PANEL_H,
 #define CMD_SLPOUT (0x11)
 #define CMD_INVOFF (0x20)
 #define CMD_INVON (0x21)
+#define CMD_DISPOFF (0x28)
 #define CMD_DISPON (0x29)
 #define CMD_MADCTL (0x36)
 #define CMD_COLMOD (0x3A)
@@ -274,6 +278,10 @@ void krux_panel_wipe(void) {
     if (frame == NULL) {
         return;
     }
+    // The panel turns blue when pixels stop coming, as in a restart. Off, it stays black.
+    // Errors are ignored, what matters is the wipe, and the wait keeps Python stopped.
+    esp_lcd_panel_io_tx_param(io, CMD_DISPOFF, NULL, 0);
+    esp_rom_delay_us(FRAME_US);
     memset(drawing, 0, DRAWING_BYTES);
     esp_cache_msync(drawing, DRAWING_BYTES, ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_UNALIGNED);
     memset(frame, 0, FRAME_BYTES);
