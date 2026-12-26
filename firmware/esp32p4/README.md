@@ -106,7 +106,8 @@ bottom. What is different:
 - With a battery, the board restarts when the USB cable is removed, and the mnemonic has to
   be loaded again. In its schematic, USB power keeps the converter of the battery off, so
   there is no power for a moment until that one starts.
-- Printers are refused until the pins of its header are checked.
+- Printers are refused until someone who has one checks the pins of its header. Help is
+  welcome.
 - The flash has 32 MB and Krux uses the first 16. The other half is not covered by the
   flash map, nor by the tamper check flash hash.
 
