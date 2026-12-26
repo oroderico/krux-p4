@@ -33,6 +33,10 @@ This port is not affiliated with or endorsed by either project. Please report pr
 
 **[Full roadmap](ROADMAP.md)** · **[How to build and flash](firmware/esp32p4/README.md)**
 
+## Krux Lite
+
+[Krux Lite](https://github.com/oroderico/krux-p4/tree/lite-s3/firmware/esp32p4/lite) is a proof of concept, not recommended for use: only the essential features, on a small ESP32-S3 board. It is kept on its own branch, `lite-s3`, because it changes files that the ESP32-P4 boards share, and those changes have not been run on them.
+
 ## Help wanted
 
 Printers (thermal and CNC) have not been tested on real hardware, because the author of this port has none. If you have one, please report how it goes.
