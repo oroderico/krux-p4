@@ -975,6 +975,17 @@ def test_touch_damaged(mocker, amigo):
     assert not input.touch_event()
 
 
+def test_touch_held_at_start_stays_on(mocker, wave_35):
+    from krux.input import Input, PRESSED
+    from krux.kboard import kboard
+
+    mocker.patch("krux.input.Input.touch_value", return_value=PRESSED)
+
+    # The only way to select: a finger left on the screen can't turn it off
+    assert Input().touch is not None
+    assert kboard.has_touchscreen
+
+
 def test_amigo_fast_forward_from_start(mocker, amigo):
     from krux.input import Input, BUTTON_PAGE, ACTIVATING_BUTTONS
 
