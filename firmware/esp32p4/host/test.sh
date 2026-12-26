@@ -35,7 +35,7 @@ cp "$out/update_files/flash.bin" "$out/update_install/"
 KEEP=1 "$here/run.sh" update_install
 # Without a power chip, turning off is a restart
 ending="POWER OFF"
-[ -e "$here/../boards/$BOARD/py/pmu.py" ] || ending="RESET"
+[ "$BOARD" != wave_43 ] || ending="RESET"
 tail -1 "$out/update_install.log" | grep -q "$ending"
 cp "$out/update_install/flash.bin" "$out/update_installed/"
 KEEP=1 "$here/run.sh" update_installed

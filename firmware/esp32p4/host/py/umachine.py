@@ -131,6 +131,18 @@ class Pin:
             handler(pin)
 
 
+class ADC:
+    """Analog input, only that of the battery"""
+
+    uv = 1300000
+
+    def __init__(self, pin):
+        assert board.config["type"] == "wave_43" and pin.num == 20
+
+    def read_uv(self):
+        return ADC.uv
+
+
 class I2C:
     """I2C master"""
 

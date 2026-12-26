@@ -98,8 +98,9 @@ bottom. What is different:
 
 - The ESP32-P4 keeps the picture in its external memory. It is wiped before a restart.
 - The touch controller has no interrupt, so Krux asks it for touches as it waits.
-- There is no power chip. Krux cannot turn the board off, only restart it, and does not
-  show the battery yet.
+- There is no power chip. Krux only knows the voltage of the battery: the icon shows a
+  rough charge, is never green, and can look full while the battery still charges.
+- Krux cannot turn the board off. **Shutdown** restarts it, with no mnemonic loaded.
 - Printers are refused until the pins of its header are checked.
 - The flash has 32 MB and Krux uses the first 16. The other half is not covered by the
   flash map, nor by the tamper check flash hash.
