@@ -45,6 +45,8 @@ endforeach()
 configure_file(${CMAKE_BINARY_DIR}/sdkconfig.combined.in ${CMAKE_BINARY_DIR}/sdkconfig.combined COPYONLY)
 set(SDKCONFIG_DEFAULTS ${CMAKE_BINARY_DIR}/sdkconfig.combined)
 
+set(MICROPY_USER_LDFRAGMENTS ${CMAKE_CURRENT_LIST_DIR}/modules/esp/linker.lf)
+
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 
 # "<board> <Krux version>-p4.<release of this port>", which updates from the SD

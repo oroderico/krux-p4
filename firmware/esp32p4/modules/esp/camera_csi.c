@@ -21,6 +21,10 @@
 #include "freertos/task.h"
 #include "mbedtls/platform_util.h"
 
+#if CONFIG_DW_GDMA_ISR_IRAM_SAFE && !CONFIG_CAM_CTLR_MIPI_CSI_ISR_CACHE_SAFE
+#error "The camera would fail to start with error 0x102, see boards/wave_43/sdkconfig.board"
+#endif
+
 // The MIPI PHY is powered by the internal regulator number 3
 #define PHY_LDO_CHANNEL (3)
 #define PHY_LDO_MV (2500)

@@ -1,0 +1,8 @@
+# The interrupt of the camera uses this function, and ESP-IDF v5.5.4 leaves it in the
+# flash also with CAM_CTLR_MIPI_CSI_ISR_CACHE_SAFE. There it would crash if a frame
+# ended during a write to the flash.
+[mapping:krux_camera_dma]
+archive: libesp_hw_support.a
+entries:
+    if CAM_CTLR_MIPI_CSI_ISR_CACHE_SAFE = y:
+        dw_gdma: dw_gdma_channel_config_transfer (noflash)

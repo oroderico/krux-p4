@@ -3,3 +3,5 @@ CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
 
 # The picture is sent to the panel all the time, also while the flash is written
 CONFIG_LCD_DSI_ISR_CACHE_SAFE=y
+# The camera shares its DMA, which then takes nothing that is in external memory
+CONFIG_CAM_CTLR_MIPI_CSI_ISR_CACHE_SAFE=y
