@@ -42,6 +42,19 @@ def describe(error):
     return type(error).__name__, where
 
 
+def show(text):
+    """Shows a text for a while, even if Krux did not start yet"""
+    started = "krux.display" in sys.modules
+    from krux.display import display
+
+    if not started:
+        display.initialize_lcd()
+    display.to_portrait()
+    display.clear()
+    display.draw_centered_text(text)
+    time.sleep_ms(SHOW_MS)
+
+
 def report(error):
     """Tells about the error on the screen and on the serial port, for a while"""
     name, where = describe(error)
@@ -55,16 +68,6 @@ def report(error):
         WDT.paused = True  # this is no proof that the firmware works
         sys.modules["krux.wdt"].wdt.feed()
 
-    started = "krux.display" in sys.modules
-    from krux.display import display
-
-    if not started:
-        display.initialize_lcd()
-    display.to_portrait()
-    display.clear()
     # The file and the line are enough to find it
     place = ",".join(where[-1].split(",")[:2]) if where else ""
-    display.draw_centered_text(
-        "Krux stopped\n\n" + name + "\n" + place + "\n\nIt will restart"
-    )
-    time.sleep_ms(SHOW_MS)
+    show("Krux stopped\n\n" + name + "\n" + place + "\n\nIt will restart")
