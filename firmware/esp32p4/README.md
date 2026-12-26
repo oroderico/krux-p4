@@ -176,6 +176,7 @@ git diff upstream/main...HEAD -- src
 | `krux/camera.py` | exposure and zoom of the OV5647 | Krux did not know this sensor |
 | `krux/input.py` | the lower button can be the one of the power chip | that is how this board is wired |
 | `krux/display.py`, `krux/pages/qr_capture.py`, `capture_entropy.py`, `fill_flash.py`, `tiny_seed.py` | the layout of the Maix Amigo also applies to this board | same 320x480 screen |
+| `krux/pages/mnemonic_loader.py` | a SeedQR is also read when `latin-1` is unknown | current MicroPython refuses it, the one of the K210 ignores the name |
 | `krux/pages/settings_page.py` | brightness applies to this board | it has its own backlight pin |
 
 Outside of `src/`, the simulator and the tests know the new board.
