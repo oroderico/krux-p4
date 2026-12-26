@@ -42,6 +42,10 @@ _REG_ID = 0x300A
 _REG_VFLIP = 0x3820
 _REG_HMIRROR = 0x3821
 _REG_MIPI_CTRL = 0x4800
+_REG_METER = 0x5688  # weights of the 4x4 zones the exposure is measured in, two in each
+
+_METER_ALL = b"\x11" * 8
+_METER_CENTER = b"\x00\x00\x10\x01\x10\x01\x00\x00"  # the four in the middle
 
 # 800x800, RAW8, 50 fps, two lanes at 400 Mbps, 24 MHz input clock.
 # From Espressif's esp_cam_sensor component, ov5647 (Apache-2.0), with the
@@ -207,16 +211,23 @@ def set_pixformat(pixformat):
     _state["gray"] = pixformat == GRAYSCALE
 
 
+def _set_zoom(enable):
+    """Zooms in or out, and leaves what is out of view out of the exposure"""
+    _state["zoom"] = enable
+    for i, weights in enumerate(_METER_CENTER if enable else _METER_ALL):
+        __write_reg(_REG_METER + i, weights)
+
+
 def set_framesize(framesize):
     """QVGA is the center of the picture at half size. VGA only takes effect
     along with set_windowing."""
     _state["framesize"] = framesize
-    _state["zoom"] = False
+    _set_zoom(False)
 
 
 def set_windowing(roi):
     """A QVGA window in the center of VGA zooms in twice"""
-    _state["zoom"] = _state["framesize"] == VGA and tuple(roi[-2:]) == (320, 240)
+    _set_zoom(_state["framesize"] == VGA and tuple(roi[-2:]) == (320, 240))
 
 
 def run(enable):

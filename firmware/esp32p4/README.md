@@ -114,7 +114,8 @@ bottom. What is different:
 
 The OV5647 streams 800x800 pixels. The 480x640 in the middle, as seen in
 portrait, are what Krux shows, at half size, and QR codes are searched in them at
-full size. Zoomed mode uses the 240x320 in the middle. The frames are wiped when
+full size. Zoomed mode, which also reads backup plates, uses the 240x320 in the
+middle, and only the 400x400 there count for the exposure. The frames are wiped when
 the camera stops, except for the last small image, which Krux may still need. That
 one stays until the camera is used again or the board restarts.
 
@@ -132,14 +133,15 @@ header, but not those that drive something on the board.
 
 ## Backup plates
 
-To try the scanning without a metal plate, `host/plate_sheets.py <folder>`, run with
-the repository's `.venv`, makes A4 sheets with pictures of them (PDF and PNG), to be
-printed or shown on a screen. Each one lists the words it holds, from public test
-mnemonics.
+To try the scanning without a metal plate, show Krux's own pictures of plates on a
+screen, in [`docs/img/tinyseed_binarygrid`](../../docs/img/tinyseed_binarygrid). To
+print them, `host/plate_sheets.py <folder>`, run with the repository's `.venv`, makes
+A4 sheets (PDF and PNG). Each one lists the words it holds, from public test mnemonics.
 
 Krux expects the plate to be straight: in the PC build, 1 degree of tilt is read and
 2 are not. It draws a square on each hole it recognises, so turn the board until
-every hole has one. Pictures say nothing about glare and shadows on real metal.
+every hole has one. Holes must be painted over more than half of their cell, and light
+makes them look smaller. Pictures say nothing about glare and shadows on real metal.
 
 ## Update from the SD card
 

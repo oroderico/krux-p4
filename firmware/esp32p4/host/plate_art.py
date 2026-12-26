@@ -20,8 +20,8 @@ WORDS_12 = bip39.mnemonic_from_bytes(bytes(range(1, 17))).split()
 WORDS_24 = bip39.mnemonic_from_bytes(bytes(range(7, 39))).split()
 
 
-def draw_plate(kind, words, side=0, metal=185, line=150, hole=20):
-    """A plate seen upright, in shades of grey"""
+def draw_plate(kind, words, side=0, metal=185, line=150, hole=20, dot=0.42):
+    """A plate seen upright, in shades of grey. The holes have a radius of dot cells"""
     (w, h), margins, grid = PLATES[kind]
     left, top = margins[side]
     art = np.full((h * ZOOM, w * ZOOM), metal, np.float32)
@@ -34,5 +34,5 @@ def draw_plate(kind, words, side=0, metal=185, line=150, hole=20):
             cv2.rectangle(art, box[:2], box[2:], line, 3)  # engraved lines
             if number >> (11 - col) & 1:
                 center = round(x + cell[0] / 2), round(y + cell[1] / 2)
-                cv2.circle(art, center, round(min(cell) * 0.42), hole, -1)
+                cv2.circle(art, center, round(min(cell) * dot), hole, -1)
     return art
