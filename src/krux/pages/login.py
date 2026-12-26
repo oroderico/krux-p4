@@ -69,9 +69,9 @@ class Login(MnemonicLoader):
                 (self.new_key if not Settings().security.hide_mnemonic else None),
             ),
             (t("Settings"), self.settings),
-            (t("Tools"), self.tools),
-            (t("About"), self.about),
         ]
+        login_menu_items += kboard.unless_lite([(t("Tools"), self.tools)])
+        login_menu_items.append((t("About"), self.about))
         if ctx.power_manager is not None:
             kboard.has_battery = ctx.power_manager.has_battery()
         if kboard.has_battery:
@@ -90,12 +90,14 @@ class Login(MnemonicLoader):
         """Handler for the 'new mnemonic' menu item"""
         submenu = Menu(
             self.ctx,
-            [
-                (t("Via Camera"), self.new_key_from_snapshot),
+            kboard.unless_lite([(t("Via Camera"), self.new_key_from_snapshot)])
+            + [
                 (t("Via Words"), lambda: self.load_key_from_text(new=True)),
                 (t("Via D6"), self.new_key_from_dice),
-                (t("Via D20"), lambda: self.new_key_from_dice(True)),
-            ],
+            ]
+            + kboard.unless_lite(
+                [(t("Via D20"), lambda: self.new_key_from_dice(True))]
+            ),
         )
         index, status = submenu.run_loop()
         if index == submenu.back_index:
@@ -413,8 +415,9 @@ class Login(MnemonicLoader):
         del sys.modules["krux.pages"].disclaimer
 
         title = "selfcustody.github.io/krux"
+        name = "Krux Lite" if kboard.is_lite else title  # There is less room
         msg = (
-            title
+            name
             + "\n"
             + t("Hardware")
             + ": %s\n" % board.config["type"]

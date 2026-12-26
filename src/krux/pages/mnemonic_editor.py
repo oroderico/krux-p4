@@ -191,13 +191,6 @@ class MnemonicEditor(Page):
                 )
             y_region = self.header_offset
             for _ in range(13):
-                if not self.ctx.input.buttons_active:
-                    self.ctx.display.draw_hline(
-                        MINIMAL_PADDING,
-                        y_region,
-                        self.ctx.display.width() - 2 * MINIMAL_PADDING,
-                        theme.frame_color,
-                    )
                 self.ctx.input.touch.y_regions.append(y_region)
                 y_region += word_v_padding
             self.ctx.input.touch.y_regions.append(self.ctx.display.height())
@@ -208,6 +201,7 @@ class MnemonicEditor(Page):
             x_padding = DEFAULT_PADDING
         else:
             x_padding = MINIMAL_PADDING
+        number_format = self.word_number_format(self.mnemonic_length)
         while word_index < 12:
             paged_index = word_index + page * 12
             font_color = word_color(paged_index)
@@ -219,8 +213,7 @@ class MnemonicEditor(Page):
             self.ctx.display.draw_string(
                 x_padding,
                 y_region,
-                "{:>2}".format(paged_index + 1)
-                + ". "
+                number_format.format(paged_index + 1)
                 + self.current_mnemonic[paged_index],
                 color=font_color,
                 bg_color=bg_color,
@@ -236,14 +229,23 @@ class MnemonicEditor(Page):
                 self.ctx.display.draw_string(
                     MINIMAL_PADDING + self.ctx.display.width() // 2,
                     y_region,
-                    "{:>2}".format(word_index + 13)
-                    + ". "
+                    number_format.format(word_index + 13)
                     + self.current_mnemonic[word_index + 12],
                     color=font_color,
                     bg_color=bg_color,
                 )
             word_index += 1
             y_region += word_v_padding
+
+        # After the words, which may take the whole height of their rows
+        if kboard.has_touchscreen and not self.ctx.input.buttons_active:
+            for y_line in self.ctx.input.touch.y_regions[:13]:
+                self.ctx.display.draw_hline(
+                    MINIMAL_PADDING,
+                    y_line,
+                    self.ctx.display.width() - 2 * MINIMAL_PADDING,
+                    theme.frame_color,
+                )
 
         if self.mnemonic_length == 24 and kboard.is_m5stickv and page == 0:
             go_txt = "13-24"

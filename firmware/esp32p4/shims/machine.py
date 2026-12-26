@@ -208,6 +208,10 @@ class SDCard:
     def remount():
         """Mounts the card, picking up one inserted or swapped since last time.
         As in MaixPy, does not raise without a card: accessing /sd does."""
+        from board import config
+
+        if "sdcard" not in config:
+            return
         if SDCard._card is not None:
             try:
                 vfs.umount(SDCard.MOUNT_POINT)

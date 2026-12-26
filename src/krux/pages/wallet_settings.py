@@ -24,6 +24,7 @@ from embit.networks import NETWORKS
 from embit.bip32 import HARDENED_INDEX
 from krux.display import FONT_HEIGHT, DEFAULT_PADDING, BOTTOM_PROMPT_LINE
 from krux.krux_settings import t
+from krux.kboard import kboard
 from krux.pages import (
     Page,
     Menu,
@@ -217,7 +218,9 @@ class WalletSettings(Page):
                 self.ctx,
                 [
                     (t("Network"), lambda: None),
-                    (t("Policy Type"), lambda: None),
+                ]
+                + kboard.unless_lite([(t("Policy Type"), lambda: None)])
+                + [
                     (t("Script Type"), lambda: None),
                     (account_txt, lambda: None),
                 ],
@@ -234,6 +237,8 @@ class WalletSettings(Page):
             index, _ = submenu.run_loop()
             if index == submenu.back_index:
                 break
+            if kboard.is_lite and index > 0:
+                index += 1  # there is no policy type to choose
             if index == 0:
                 new_network = self._coin_type()
                 if new_network is not None:
@@ -329,9 +334,13 @@ class WalletSettings(Page):
         """Script type selection menu"""
         submenu = Menu(
             self.ctx,
-            [
-                ("Legacy - 44", lambda: P2PKH),
-                ("Nested Segwit - 49", lambda: P2SH_P2WPKH),
+            kboard.unless_lite(
+                [
+                    ("Legacy - 44", lambda: P2PKH),
+                    ("Nested Segwit - 49", lambda: P2SH_P2WPKH),
+                ]
+            )
+            + [
                 ("Native Segwit - 84", lambda: P2WPKH),
                 ("Taproot - 86 (Experimental)", lambda: P2TR),
             ],

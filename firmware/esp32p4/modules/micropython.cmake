@@ -35,13 +35,30 @@ add_library(krux_crypto STATIC
 )
 target_compile_options(krux_crypto PRIVATE -O2 -w)
 
-# QR code decoder, built as its own CMakeLists.txt does for the ESP32-P4
+# What depends on the chip
+if(IDF_TARGET STREQUAL "esp32p4")
+    set(KRUX_QUIRC_PIE k_quirc_pie.S)
+    set(KRUX_CAMERA camera_csi.c)
+    set(KRUX_CAMERA_LIBS idf::esp_driver_cam idf::esp_driver_isp)
+else()
+    set(KRUX_QUIRC_PIE k_quirc_pie_s3.S)
+    set(KRUX_CAMERA camera_dvp.c)
+    set(KRUX_CAMERA_LIBS idf::esp_driver_cam)
+    # ESP-IDF lists a folder that does not exist for the ESP32-S3, and MicroPython hands
+    # it over to a check that fails because of it
+    get_target_property(KRUX_DIRS __idf_esp_hw_support INTERFACE_INCLUDE_DIRECTORIES)
+    list(FILTER KRUX_DIRS EXCLUDE REGEX "mspi_timing_tuning/port/esp32s3/include$")
+    set_target_properties(__idf_esp_hw_support PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${KRUX_DIRS}")
+endif()
+
+# QR code decoder, built as its own CMakeLists.txt does for these chips
 set(KRUX_QUIRC ${KRUX_K210_SRC}/k_quirc)
 add_library(krux_quirc STATIC
     ${KRUX_QUIRC}/src/k_quirc.c
     ${KRUX_QUIRC}/src/k_quirc_decode.c
     ${KRUX_QUIRC}/src/k_quirc_identify.c
-    ${KRUX_QUIRC}/src/k_quirc_pie.S
+    ${KRUX_QUIRC}/src/${KRUX_QUIRC_PIE}
     ${KRUX_QUIRC}/src/k_quirc_version.c
 )
 target_include_directories(krux_quirc PUBLIC ${KRUX_QUIRC}/include PRIVATE ${KRUX_QUIRC}/src)
@@ -62,7 +79,7 @@ target_sources(usermod_krux INTERFACE
     ${KRUX_MODULES_DIR}/krux_libs/mod_secp256k1.c
     ${KRUX_MODULES_DIR}/krux_libs/mod_shannon.c
     ${KRUX_MODULES_DIR}/krux_libs/mod_uur.c
-    ${KRUX_MODULES_DIR}/esp/camera_csi.c
+    ${KRUX_MODULES_DIR}/esp/${KRUX_CAMERA}
     ${KRUX_MODULES_DIR}/esp/mod_system.c
     ${KRUX_MODULES_DIR}/krux_font.c
     ${KRUX_MODULES_DIR}/mod_camera.c
@@ -83,6 +100,6 @@ target_include_directories(usermod_krux INTERFACE
     ${KRUX_K210_SRC}/qrcode/qrcodegen
 )
 target_link_libraries(usermod_krux INTERFACE krux_secp256k1 krux_ur krux_crypto krux_quirc krux_lab
-    idf::esp_driver_cam idf::esp_driver_isp idf::esp_lcd idf::esp_mm)
+    ${KRUX_CAMERA_LIBS} idf::esp_lcd idf::esp_mm)
 
 target_link_libraries(usermod INTERFACE usermod_krux)

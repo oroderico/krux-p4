@@ -55,7 +55,7 @@ class Touch:
         self.gesture = None
         self.state = IDLE
         self.width, self.height = width, height
-        if kboard.is_embed_fire:
+        if kboard.is_embed_fire or kboard.is_wave_s3_2:
             from krux.touchscreens.cst816 import touch_control
 
             self.touch_driver = touch_control

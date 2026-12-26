@@ -20,6 +20,8 @@ import umachine
 
 IDLE_FEEDS = 12
 PRESS_MS = 60
+BOOT = board.config["board_info"]["BOOT_KEY"]
+TOUCH_IRQ = board.config["krux"]["pins"].get("TOUCH_IRQ", 50)
 
 hostsim.flash_load(os.getenv("KRUX_FLASH") or "")
 esp32.start()
@@ -76,23 +78,23 @@ class User:
         """Taps on a text, the way a person picks a menu item or a key"""
         for x, y, text in reversed(self.strings):
             if text.strip() == label or (len(label) > 2 and label in text):
-                self.tap(x + 4, y + 12)
+                self.tap(x + 4, y + board.config["krux"]["display"]["font"][1] // 2)
                 return
         raise AssertionError("%r is not in %r" % (label, self.text()))
 
     def tap(self, x, y):
         umachine.touch.press(x, y)
-        umachine.Pin.drive(50, 0)
+        umachine.Pin.drive(TOUCH_IRQ, 0)
         self._later(self._untap)
 
     def _untap(self):
         umachine.touch.release()
-        umachine.Pin.drive(50, 1)
+        umachine.Pin.drive(TOUCH_IRQ, 1)
 
     def item(self, index):
         """Taps the center of a touch region: a menu item, a key..."""
         touch = self.ctx.input.touch
-        xs = touch.x_regions or [0, 320]
+        xs = touch.x_regions or [0, board.config["lcd"]["height"]]
         ys = touch.y_regions or [0, board.config["lcd"]["width"]]
         cols = len(xs) - 1
         x, y = index % cols, index // cols
@@ -105,8 +107,8 @@ class User:
             has_both = "BUTTON_C" in board.config["krux"]["pins"]
             name = "PWR" if has_both else "BOOT"
         if name == "BOOT":
-            umachine.Pin.drive(35, 0)
-            self._later(lambda: umachine.Pin.drive(35, 1))
+            umachine.Pin.drive(BOOT, 0)
+            self._later(lambda: umachine.Pin.drive(BOOT, 1))
         else:
             umachine.pmu.press(True)
             self._later(lambda: umachine.pmu.press(False))

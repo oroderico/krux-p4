@@ -22,6 +22,7 @@
 
 from krux.display import FONT_HEIGHT
 from krux.krux_settings import t
+from krux.kboard import kboard
 from krux.pages import (
     Page,
     Menu,
@@ -61,16 +62,18 @@ class PubkeyView(Page):
         def _pub_key_text(version):
             from krux.themes import theme
 
-            pub_text_menu_items = [
-                (
-                    t("Save to SD card"),
+            pub_text_menu_items = []
+            if not kboard.is_lite:
+                pub_text_menu_items.append(
                     (
-                        None
-                        if not self.has_sd_card()
-                        else lambda: _save_xpub_to_sd(version)
-                    ),
-                ),
-            ]
+                        t("Save to SD card"),
+                        (
+                            None
+                            if not self.has_sd_card()
+                            else lambda: _save_xpub_to_sd(version)
+                        ),
+                    )
+                )
             full_pub_key = self.ctx.wallet.key.account_pubkey_str(version)
             info_text = (
                 "\n\n"

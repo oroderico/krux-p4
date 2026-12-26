@@ -166,26 +166,31 @@ CHECKS = (
 def run(display, vectors):
     """Runs every check, listing the results. Returns the number of failures"""
     import sys
-    from krux import kef
-    from krux.display import FONT_HEIGHT
+    from krux.display import FONT_HEIGHT, FONT_WIDTH
     from krux.themes import theme
     from krux.wdt import wdt
 
-    vectors = vectors + [["kef", v] for v in kef.VERSIONS if kef.VERSIONS[v]]
-    for name in (
-        "multi_layer_decrypt",
-        "hw_acc_hashing",
-        "deflate_compression",
-        "ecdsa_signatures",
-        "schnorr_signatures",
-    ):
-        vectors.append(["krux", name])
+    checks = CHECKS
+    try:
+        from krux import kef
+
+        vectors = vectors + [["kef", v] for v in kef.VERSIONS if kef.VERSIONS[v]]
+        for name in (
+            "multi_layer_decrypt",
+            "hw_acc_hashing",
+            "deflate_compression",
+            "ecdsa_signatures",
+            "schnorr_signatures",
+        ):
+            vectors.append(["krux", name])
+    except ImportError:  # Krux Lite, on the PC: its self test image has them
+        checks = [c for c in CHECKS if c[1] not in ("kef", "krux")]
     display.clear()
     display.draw_hcentered_text("Crypto self test", FONT_HEIGHT)
     y = 3 * FONT_HEIGHT
     start = time.ticks_ms()
     failures = total = 0
-    for label, kind, check in CHECKS:
+    for label, kind, check in checks:
         display.draw_string(10, y, label)
         count = passed = 0
         for vector in vectors:
@@ -204,7 +209,8 @@ def run(display, vectors):
         total += count
         result = "%d/%d" % (passed, count)
         color = theme.go_color if ok else theme.no_esc_color
-        display.draw_string(310 - 12 * len(result), y, result, color)
+        x = display.width() - 10 - FONT_WIDTH * len(result)
+        display.draw_string(x, y, result, color)
         y += FONT_HEIGHT + 10
     seconds = time.ticks_diff(time.ticks_ms(), start) // 1000
     if failures:

@@ -35,13 +35,20 @@ class MnemonicsView(Page):
 
     def mnemonic(self):
         """Menu with export mnemonic formats"""
+        words = (
+            t("Words"),
+            lambda: self.show_mnemonic(self.ctx.wallet.key.mnemonic, t("Mnemonic")),
+        )
         submenu = Menu(
             self.ctx,
-            [
-                (t("QR Code"), self.qr_code_backup),
-                (t("Encrypted"), self.encrypt_mnemonic_menu),
-                (t("Other Formats"), self.other_backup_formats),
-            ],
+            [(t("QR Code"), self.qr_code_backup)]
+            + ([words] if kboard.is_lite else [])
+            + kboard.unless_lite(
+                [
+                    (t("Encrypted"), self.encrypt_mnemonic_menu),
+                    (t("Other Formats"), self.other_backup_formats),
+                ]
+            ),
         )
         submenu.run_loop()
         return MENU_CONTINUE
@@ -54,8 +61,8 @@ class MnemonicsView(Page):
                 (t("Plaintext QR"), self.display_standard_qr),
                 ("Compact SeedQR", lambda: self.display_seed_qr(True)),
                 ("SeedQR", self.display_seed_qr),
-                (t("Encrypted QR Code"), self.encrypt_qr_code),
-            ],
+            ]
+            + kboard.unless_lite([(t("Encrypted QR Code"), self.encrypt_qr_code)]),
         )
         submenu.run_loop()
         return MENU_CONTINUE

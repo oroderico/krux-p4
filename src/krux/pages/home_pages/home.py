@@ -186,13 +186,17 @@ class Home(Page):
 
         submenu = Menu(
             self.ctx,
-            [
-                (t("Wallet Descriptor"), self.wallet_descriptor),
+            kboard.unless_lite([(t("Wallet Descriptor"), self.wallet_descriptor)])
+            + [
                 (t("Passphrase"), self.passphrase),
                 (t("Customize"), self.customize),
-                ("BIP85", self.bip85),
-                (t("Mnemonic XOR"), self.mnemonic_xor),
-            ],
+            ]
+            + kboard.unless_lite(
+                [
+                    ("BIP85", self.bip85),
+                    (t("Mnemonic XOR"), self.mnemonic_xor),
+                ]
+            ),
         )
         submenu.run_loop()
         return MENU_CONTINUE
@@ -206,6 +210,8 @@ class Home(Page):
 
     def sign(self):
         """Handler for the 'sign' menu item"""
+        if kboard.is_lite:
+            return self.sign_psbt()
         submenu = Menu(
             self.ctx,
             [
@@ -253,11 +259,17 @@ class Home(Page):
             [
                 (t("Review Again"), lambda: None),
                 (t("Sign to QR code"), lambda: None),
-                (
-                    t("Sign to SD card"),
-                    None if not self.has_sd_card() else lambda: None,
-                ),
-            ],
+            ]
+            + (
+                []
+                if kboard.is_lite
+                else [
+                    (
+                        t("Sign to SD card"),
+                        None if not self.has_sd_card() else lambda: None,
+                    )
+                ]
+            ),
             back_status=lambda: None,
         )
         index, _ = submenu.run_loop()

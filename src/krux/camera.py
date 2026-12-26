@@ -31,6 +31,7 @@ OV7740_ID = 0x7742  # No lenses, no Flip - M5sitckV, Amigo
 GC0328_ID = 0x9D  # Dock
 GC2145_ID = 0x45  # Yahboom, WonderK
 OV5647_ID = 0x5647  # Waveshare ESP32-P4 3.5"
+OV5640_ID = 0x5640  # Waveshare ESP32-S3 2"
 
 QR_SCAN_MODE = 0
 ANTI_GLARE_MODE = 1
@@ -73,6 +74,11 @@ LUM_TH = {
     (OV5647_ID, ENTROPY_MODE): (0x38, 0x68),
     (OV5647_ID, BINARY_GRID_MODE): (0x30, 0x58),
     (OV5647_ID, ZOOMED_MODE): (0x30, 0x58),
+    (OV5640_ID, QR_SCAN_MODE): (0x38, 0x68),
+    (OV5640_ID, ANTI_GLARE_MODE): (0x18, 0x28),
+    (OV5640_ID, ENTROPY_MODE): (0x38, 0x68),
+    (OV5640_ID, BINARY_GRID_MODE): (0x30, 0x58),
+    (OV5640_ID, ZOOMED_MODE): (0x30, 0x58),
 }
 
 
@@ -195,6 +201,7 @@ class Camera:
             GC2145_ID,
             GC0328_ID,
             OV5647_ID,
+            OV5640_ID,
         )
 
     def luminosity_threshold(self):
@@ -205,6 +212,7 @@ class Camera:
             OV7740_ID: self._config_ovxx40_lum,  # Same as OV2640
             GC2145_ID: self._config_gc2145_lum,
             OV5647_ID: self._config_ov5647_lum,
+            OV5640_ID: self._config_ov5647_lum,  # Same registers
         }
 
         config_func = config_map.get(self.cam_id)
@@ -363,7 +371,7 @@ class Camera:
             sensor.__write_reg(0xD5, 0x00)
         elif self.cam_id == OV2640_ID:
             self._ov2640_crop()
-        elif self.cam_id == OV5647_ID:
+        elif self.cam_id in (OV5647_ID, OV5640_ID):
             sensor.set_framesize(sensor.VGA)
             sensor.set_windowing((320, 240))
 
@@ -382,7 +390,7 @@ class Camera:
                 sensor.run(1)
             elif self.cam_id == OV7740_ID:
                 sensor.__write_reg(0xD5, 0x30)
-            elif self.cam_id == OV5647_ID:
+            elif self.cam_id in (OV5647_ID, OV5640_ID):
                 sensor.set_framesize(sensor.QVGA)
             sensor.skip_frames()
             # Go back to standard mode

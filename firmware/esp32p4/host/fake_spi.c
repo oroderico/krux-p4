@@ -2,7 +2,7 @@
  * The MIT License (MIT)
  * Copyright (c) 2021-2026 Krux contributors
  *
- * An ST7796 panel that decodes the SPI traffic of panel_spi.c into an image. It is
+ * An ST7796 or ST7789 panel that decodes the SPI traffic of panel_spi.c into an image. It is
  * mirrored, inverted and BGR as described by the board, so a wrong command shows up as
  * a wrong picture.
  */
@@ -77,9 +77,12 @@ esp_err_t spi_device_polling_transmit(spi_device_handle_t dev, spi_transaction_t
         panel.x = panel.x1;
         panel.y = panel.y1;
         switch (panel.cmd) {
+            case 0x01: panel.on = panel.awake = panel.inverted = false; panel.madctl = 0; break;
+            case 0x10: panel.awake = false; break;
             case 0x11: panel.awake = true; break;
             case 0x20: panel.inverted = false; break;
             case 0x21: panel.inverted = true; break;
+            case 0x28: panel.on = false; break;
             case 0x29: panel.on = true; break;
         }
         return ESP_OK;

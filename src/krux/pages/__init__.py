@@ -44,6 +44,7 @@ from krux.display import (
     MINIMAL_PADDING,
     FLASH_MSG_TIME,
     FONT_HEIGHT,
+    FONT_WIDTH,
     STATUS_BAR_HEIGHT,
     BOTTOM_LINE,
 )
@@ -110,6 +111,8 @@ class Page:
 
     def load_method(self):
         """Prompts user to choose a method to load data from"""
+        if kboard.is_lite:
+            return LOAD_FROM_CAMERA
         load_menu = Menu(
             self.ctx,
             [
@@ -315,7 +318,7 @@ class Page:
                 title, qr_offset_val, highlight_prefix=highlight_prefix
             )
         cursor_y = qr_offset_val + tit_len * FONT_HEIGHT
-        if cursor_y < BOTTOM_LINE and is_portrait:
+        if cursor_y < BOTTOM_LINE and is_portrait and not kboard.is_lite:
             cursor_y += BOTTOM_LINE
             cursor_y //= 2
             self.ctx.display.draw_hcentered_text(
@@ -377,6 +380,18 @@ class Page:
                     self.ctx.input.buttons_active = False
                 done = True
 
+    def word_number_format(self, word_count):
+        """Format of the number before each word of a mnemonic. It has no space where
+        two columns with the longest words would not fit"""
+        column_width = MINIMAL_PADDING + 12 * FONT_WIDTH
+        if (
+            word_count <= 12
+            or kboard.is_m5stickv  # One column at a time
+            or column_width <= self.ctx.display.width() // 2
+        ):
+            return "{:>2}. "
+        return "{:>2}."
+
     def display_mnemonic(
         self,
         mnemonic: str,
@@ -390,7 +405,9 @@ class Page:
 
         display_mnemonic = display_mnemonic or mnemonic
         words = display_mnemonic.split(" ")
-        word_list = ["{:>2}. {}".format(i + 1, word) for i, word in enumerate(words)]
+        number_format = self.word_number_format(len(words))
+        word_list = [number_format.format(i + 1) + word for i, word in enumerate(words)]
+        x_padding = MINIMAL_PADDING if number_format[-1] == "." else DEFAULT_PADDING
         if is_double_mnemonic(mnemonic):
             suffix += "*"
         if fingerprint:
@@ -412,7 +429,7 @@ class Page:
         )
         for i, word in enumerate(word_list[:12]):
             self.ctx.display.draw_string(
-                DEFAULT_PADDING, starting_y_offset + (i * FONT_HEIGHT), word
+                x_padding, starting_y_offset + (i * FONT_HEIGHT), word
             )
         if len(word_list) > 12:
             if kboard.is_m5stickv:

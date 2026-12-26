@@ -53,16 +53,23 @@ def check_deflate():
     """Same defaults as on the K210, and a limit for what comes out"""
     import deflate
     from io import BytesIO
-    from krux import bbqr, kef
+    from krux import bbqr
+    from krux.kboard import kboard
+
+    if not kboard.is_lite:  # which has no encryption
+        from krux import kef
 
     # An empty input makes an empty stream, which is invalid, as on the K210
     for size in (1, 1000, 100 * 1024):
         data = bytes(i * i >> 5 & 0xFF for i in range(size))
         packed = bbqr.deflate_compress(data)
         assert bbqr.deflate_decompress(packed) == data
-        assert kef._reinflate(kef._deflate(data)) == data
+        assert kboard.is_lite or kef._reinflate(kef._deflate(data)) == data
     bomb = bbqr.deflate_compress(bytes(100 * 1024 + 1))
-    for call in (bbqr.deflate_decompress, kef._reinflate):
+    calls = [bbqr.deflate_decompress]
+    if not kboard.is_lite:
+        calls.append(kef._reinflate)
+    for call in calls:
         try:
             call(bomb)
         except ValueError as e:

@@ -13,6 +13,8 @@ import numpy as np
 from plate_art import WORDS_12, WORDS_24, draw_plate
 
 SIZE = 800
+# What the camera of the board gives: the middle of the picture, on some
+VIEW_W, VIEW_H = (480, 640) if os.environ.get("BOARD") == "wave_s3_2" else (SIZE, SIZE)
 out = os.environ["OUT"]
 rng = np.random.default_rng(1)
 
@@ -79,7 +81,8 @@ def pack(rgb):
 def save(name, frames):
     with open(f"{out}/{name}.rgb565", "wb") as f:
         for frame in frames:
-            f.write(frame.tobytes())
+            top, left = (SIZE - VIEW_H) // 2, (SIZE - VIEW_W) // 2
+            f.write(frame[top : top + VIEW_H, left : left + VIEW_W].tobytes())
 
 
 with open(out + "/expected.json") as f:

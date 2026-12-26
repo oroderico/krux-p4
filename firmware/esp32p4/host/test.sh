@@ -11,6 +11,14 @@ python="${PYTHON:-$here/../../../.venv/bin/python}"
 mkdir -p "$out/reboot"
 "$python" "$here/../selftest/make_vectors.py" "$out"
 OUT="$out" "$python" "$here/make_psbt.py"
+
+if [ "$BOARD" = wave_s3_2 ]; then # Krux Lite: no SD card, nothing encrypted
+    OUT="$out" "$python" "$here/make_frames.py" "$build/host-$BOARD/micropython"
+    "$here/run.sh" vectors lite_menus lite_sign lite_camera lite_layout held crash
+    tail -1 "$out/lite_sign.log" | grep -q "POWER OFF"
+    exit 0
+fi
+
 truncate -s 0 "$out/sd.img"
 truncate -s 8M "$out/sd.img"
 OUT="$out" "$python" "$here/make_frames.py" "$build/host-$BOARD/micropython"

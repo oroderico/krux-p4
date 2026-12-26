@@ -42,6 +42,7 @@ from krux.krux_settings import (
     locale_control,
 )
 from krux.input import BUTTON_ENTER, BUTTON_PAGE, BUTTON_PAGE_PREV, BUTTON_TOUCH
+from krux.key import SINGLESIG_SCRIPT_NAMES
 from krux.sd_card import SDHandler
 from krux.pages import (
     Page,
@@ -68,6 +69,19 @@ CATEGORY_SETTING_COLOR_DICT = {
     True: theme.go_color,
     False: theme.no_esc_color,
 }
+
+
+# Settings of what Krux Lite leaves out
+LITE_HIDDEN = (
+    "settings.encryption",
+    "settings.i18n",
+    "settings.persist",
+    "settings.printer",
+    "settings.touchscreen",  # its only setting does nothing with a CST816
+    "boot_flash_hash",
+    "policy_type",
+)
+LITE_SCRIPT_TYPES = SINGLESIG_SCRIPT_NAMES[2:]  # Native Segwit and Taproot
 
 
 class SettingsPage(Page):
@@ -257,6 +271,11 @@ class SettingsPage(Page):
         def handler():
             setting_list = settings_namespace.setting_list()
             namespace_list = settings_namespace.namespace_list()
+            if kboard.is_lite:
+                setting_list = [s for s in setting_list if s.attr not in LITE_HIDDEN]
+                namespace_list = [
+                    ns for ns in namespace_list if ns.namespace not in LITE_HIDDEN
+                ]
             items = [
                 (
                     settings_namespace.label(ns.namespace.split(".")[-1]),
@@ -286,7 +305,10 @@ class SettingsPage(Page):
                 back_status = self._settings_exit_check
 
             # Case for security settings
-            if settings_namespace.namespace == "settings.security":
+            if (
+                settings_namespace.namespace == "settings.security"
+                and not kboard.is_lite
+            ):
                 items.append((t("Tamper Check Code"), self.enter_modify_tc_code))
 
             submenu = Menu(self.ctx, items, back_status=back_status)
@@ -343,6 +365,8 @@ class SettingsPage(Page):
     def category_setting(self, settings_namespace, setting):
         """Handler for viewing and editing a CategorySetting"""
         categories = setting.categories
+        if kboard.is_lite and setting.attr == "script_type":
+            categories = LITE_SCRIPT_TYPES
 
         starting_category = setting.__get__(settings_namespace)
         while True:
@@ -414,7 +438,7 @@ class SettingsPage(Page):
                 kboard.is_cube
                 or kboard.is_wonder_mv
                 or kboard.is_wonder_k
-                or kboard.is_esp32p4
+                or kboard.is_esp32
             ):
                 self.ctx.display.gpio_backlight_ctrl(new_category)
             elif kboard.is_m5stickv:

@@ -11,3 +11,8 @@ def restart():
     if crashed:
         umachine.finish("CRASHED", 2)
     umachine.finish("RESET")
+
+
+def power_off():
+    """Ends the program, on a board that sleeps until BOOT is pressed"""
+    umachine.finish("POWER OFF")

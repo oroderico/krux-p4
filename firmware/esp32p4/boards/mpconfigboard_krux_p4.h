@@ -1,7 +1,9 @@
-// MicroPython configuration shared by every Krux ESP32-P4 board.
+// MicroPython configuration shared by every Krux board with an ESP32-P4 or ESP32-S3.
 #pragma once
 
+#ifndef MICROPY_HW_MCU_NAME
 #define MICROPY_HW_MCU_NAME                 "ESP32-P4"
+#endif
 
 // Airgapped device: nothing that can talk to a network is compiled in.
 // SSL, WebSocket and WebREPL follow MICROPY_PY_NETWORK.
@@ -37,8 +39,10 @@
 #endif
 
 // SD slot, powered by the on-chip LDO channel 4
+#ifndef MICROPY_PY_MACHINE_SDCARD
 #define MICROPY_PY_MACHINE_SDCARD           (1)
 #define MICROPY_HW_SDMMC_LDO_CHAN_ID        (4)
+#endif
 
 #define MICROPY_PY_MACHINE_I2S              (0)
 

@@ -51,6 +51,20 @@ class FakeFT6336(Chip):
         self.regs[0x02] = 0
 
 
+class FakeCST816(Chip):
+    """Touch controller that is given the register in a write of its own"""
+
+    def write(self, reg, data):
+        self.reg = reg
+        assert not data or reg == 0xFE, "wrote on its configuration"
+
+    def press(self, x, y):
+        self.regs[0x02:0x07] = bytes([1, 0x80 | x >> 8, x & 255, y >> 8, y & 255])
+
+    def release(self):
+        self.regs[0x02] = 0
+
+
 class FakeGT911:
     """Touch controller of the larger boards, whose registers have 16 bit addresses.
     It gives positions on the panel, and reports again and again until released."""
@@ -91,11 +105,30 @@ class FakeOV5647:
         self.regs[reg] = data[0]
 
 
+class FakeOV5640(FakeOV5647):
+    """It has to be powered to be used, and keeps its registers when it is not"""
+
+    def __init__(self):
+        self.regs = {0x300A: 0x56, 0x300B: 0x40}
+
+    def read(self, reg, count):
+        assert hostsim.camera_powered(), "camera without power"
+        return super().read(reg, count)
+
+    def write(self, reg, data):
+        assert hostsim.camera_powered(), "camera without power"
+        super().write(reg, data)
+
+
 pmu = FakeAXP2101()
 camera = FakeOV5647()
 if board.config["type"] == "wave_43":
     touch = FakeGT911()
     chips = {0x14: touch, 0x36: camera}
+elif board.config["type"] == "wave_s3_2":
+    touch = FakeCST816()
+    camera = FakeOV5640()
+    chips = {0x15: touch, 0x3C: camera}
 else:
     touch = FakeFT6336()
     chips = {0x34: pmu, 0x36: camera, 0x38: touch}
@@ -137,7 +170,7 @@ class ADC:
     uv = 1300000
 
     def __init__(self, pin):
-        assert board.config["type"] == "wave_43" and pin.num == 20
+        assert pin.num == {"wave_43": 20, "wave_s3_2": 5}[board.config["type"]]
 
     def read_uv(self):
         return ADC.uv
@@ -147,16 +180,27 @@ class I2C:
     """I2C master"""
 
     def __init__(self, port, *, scl, sda, freq):
-        assert (scl.num, sda.num) == (8, 7), "wrong I2C pins"
+        wires, self.addresses = {0: (8, 7)}, chips.keys()
+        if board.config["type"] == "wave_s3_2":
+            wires = {0: (47, 48), 1: (16, 21)}
+            self.addresses = [{0x15}, {0x3C}][port]
+        assert (scl.num, sda.num) == wires[port], "wrong I2C pins"
 
     def scan(self):
-        return sorted(chips)
+        return sorted(a for a in chips if a in self.addresses)
 
     def _chip(self, addr, addrsize):
-        if addr not in chips:
+        if addr not in chips or addr not in self.addresses:
             raise OSError(19)
-        assert addrsize == (8 if addr in (0x34, 0x38) else 16)
+        assert addrsize == (8 if addr in (0x15, 0x34, 0x38) else 16)
         return chips[addr]
+
+    def writeto(self, addr, buf):
+        self._chip(addr, 8).write(buf[0], bytes(buf[1:]))
+
+    def readfrom(self, addr, count):
+        chip = self._chip(addr, 8)
+        return chip.read(chip.reg, count)
 
     def readfrom_mem(self, addr, reg, count, *, addrsize=8):
         return self._chip(addr, addrsize).read(reg, count)

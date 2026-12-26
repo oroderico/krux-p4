@@ -19,6 +19,21 @@ static uint8_t *frames;
 static size_t count, position;
 static bool running;
 
+#ifdef KRUX_CAM_PWDN_GPIO
+static bool powered;
+
+int krux_cam_power(bool enable) {
+    powered = enable;
+    return ESP_OK;
+}
+
+// camera_powered(): whether the registers of the sensor can be used
+static mp_obj_t host_camera_powered(void) {
+    return mp_obj_new_bool(powered);
+}
+MP_DEFINE_CONST_FUN_OBJ_0(host_camera_powered_obj, host_camera_powered);
+#endif
+
 int krux_cam_start(void) {
     running = true;
     return ESP_OK;
@@ -26,6 +41,9 @@ int krux_cam_start(void) {
 
 void krux_cam_stop(void) {
     running = false;
+    #ifdef KRUX_CAM_PWDN_GPIO
+    powered = false;
+    #endif
 }
 
 const uint16_t *krux_cam_frame(uint32_t timeout_ms) {

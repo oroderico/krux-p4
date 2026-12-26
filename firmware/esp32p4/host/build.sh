@@ -13,6 +13,8 @@ board="${1:-wave_35}"
 build="$p4/build/host-$board"
 k210="$p4/../MaixPy/components/micropython/port/src"
 mkdir -p "$build/lib"
+manifest="$here/manifest.py"
+[ "$board" != wave_s3_2 ] || manifest="$here/manifest_lite.py"
 
 # Plain C libraries, the ones modules/micropython.cmake builds, plus mbedTLS
 objects=()
@@ -46,6 +48,6 @@ ar rcs "$build/lib/libkrux.a" "${objects[@]}"
 
 make -C "$MICROPY_DIR/mpy-cross" -j"$(nproc)" >/dev/null
 make -C "$MICROPY_DIR/ports/unix" -j"$(nproc)" \
-    VARIANT_DIR="$here/variant" BUILD="$build" BOARD_DIR="$p4/boards/$board" \
+    VARIANT_DIR="$here/variant" FROZEN_MANIFEST="$manifest" BUILD="$build" BOARD_DIR="$p4/boards/$board" \
     CFLAGS_EXTRA="-I$p4/boards/$board" USER_C_MODULES="$p4" \
     KRUX_LIB="$build/lib/libkrux.a" MBEDTLS_DIR="$MBEDTLS_DIR"

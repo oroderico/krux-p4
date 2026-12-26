@@ -38,6 +38,11 @@ class KBoard:
         self.is_wave_35 = board.config["type"] == "wave_35"
         self.is_wave_43 = board.config["type"] == "wave_43"
         self.is_esp32p4 = self.is_wave_35 or self.is_wave_43
+        self.is_wave_s3_2 = board.config["type"] == "wave_s3_2"
+        # Boards that run on MicroPython instead of MaixPy
+        self.is_esp32 = self.is_esp32p4 or self.is_wave_s3_2
+        # Krux Lite: only the essential features
+        self.is_lite = board.config["krux"].get("lite", False)
         self.has_battery = False  # Variable to be set in Login Page
         self.has_touchscreen = board.config["krux"]["display"].get("touch", False)
         self.has_minimal_display = self.is_m5stickv or self.is_cube
@@ -49,7 +54,7 @@ class KBoard:
                 self.is_m5stickv,
                 self.is_wonder_mv,
                 self.is_wonder_k,
-                self.is_esp32p4,
+                self.is_esp32,
             ]
         )
         self.can_flip_orientation = (
@@ -61,6 +66,10 @@ class KBoard:
         self.need_release_filter = self.has_encoder or self.is_cube
         # Firmware slots are managed by the ESP32 bootloader, instead of Kboot
         self.has_ota_slots = self.is_esp32p4
+
+    def unless_lite(self, menu_items):
+        """Returns the menu items, or none of them on Krux Lite"""
+        return [] if self.is_lite else menu_items
 
 
 kboard = KBoard()

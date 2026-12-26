@@ -1,0 +1,35 @@
+# Settings of the Krux ESP32-S3 boards, on top of MicroPython's boards/sdkconfig.base.
+# The reasons for the ones shared with the ESP32-P4 are in sdkconfig.krux_p4.
+
+CONFIG_APP_REPRODUCIBLE_BUILD=y
+CONFIG_APP_EXCLUDE_PROJECT_VER_VAR=n
+
+# Flash and partitions
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="boards/partitions-16MB.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0x10000
+CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y
+
+# PSRAM holds the MicroPython heap
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_IGNORE_NOTFOUND=n
+CONFIG_SPIRAM_MEMTEST=n
+CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=50768
+
+# Deep sleep is how the device turns off: nothing may be in the memory that survives it
+CONFIG_ESP_SYSTEM_ALLOW_RTC_FAST_MEM_AS_HEAP=n
+
+CONFIG_COMPILER_STACK_CHECK_MODE_STRONG=y
+CONFIG_ESP_SYSTEM_PANIC_SILENT_REBOOT=y
+
+# Airgapped device: no radio, no network. The radio is inside the chip, so what keeps it
+# off is that nothing here can drive it. ESP-IDF has no option to disable Wi-Fi on this
+# chip: its driver is left out because nothing uses it.
+CONFIG_BT_ENABLED=n
+CONFIG_ETH_ENABLED=n
+CONFIG_ETH_USE_SPI_ETHERNET=n
+CONFIG_LWIP_PPP_SUPPORT=n
+CONFIG_LWIP_PPP_PAP_SUPPORT=n
+CONFIG_LWIP_PPP_CHAP_SUPPORT=n

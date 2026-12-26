@@ -93,6 +93,17 @@ static mp_obj_t camera_start(void) {
 }
 static MP_DEFINE_CONST_FUN_OBJ_0(camera_start_obj, camera_start);
 
+#ifdef KRUX_CAM_PWDN_GPIO
+static mp_obj_t camera_power(mp_obj_t enable) {
+    const int err = krux_cam_power(mp_obj_is_true(enable));
+    if (err != 0) {
+        mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("camera error 0x%x"), err);
+    }
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_1(camera_power_obj, camera_power);
+#endif
+
 static void wipe(void *buf, size_t size) {
     if (buf != NULL) {
         mbedtls_platform_zeroize(buf, size);
@@ -143,6 +154,9 @@ static MP_DEFINE_CONST_FUN_OBJ_2(camera_snapshot_obj, camera_snapshot);
 
 static const mp_rom_map_elem_t camera_globals_table[] = {
     { MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR__camera) },
+    #ifdef KRUX_CAM_PWDN_GPIO
+    { MP_ROM_QSTR(MP_QSTR_power), MP_ROM_PTR(&camera_power_obj) },
+    #endif
     { MP_ROM_QSTR(MP_QSTR_start), MP_ROM_PTR(&camera_start_obj) },
     { MP_ROM_QSTR(MP_QSTR_stop), MP_ROM_PTR(&camera_stop_obj) },
     { MP_ROM_QSTR(MP_QSTR_skip), MP_ROM_PTR(&camera_skip_obj) },

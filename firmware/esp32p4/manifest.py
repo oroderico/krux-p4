@@ -2,7 +2,7 @@
 # board files. Manifests run as Python, so the file list is computed here.
 import os
 
-options.defaults(selftest=False)
+options.defaults(selftest=False, lite=False)
 
 # MicroPython changes to the folder of the manifest while it runs
 KRUX_ROOT = os.path.abspath("../..")
@@ -15,6 +15,8 @@ for shim in (
     "k210_deflate.py",
     "ota_update.py",
     "machine.py",
+    "ov5640.py",
+    "ov5647.py",
     "sensor.py",
 ):
     module(shim, base_path=KRUX_ROOT + "/firmware/esp32p4/shims")
@@ -34,6 +36,36 @@ EMBIT_EXCLUDED = (
 )
 
 
+# What Krux Lite leaves out. Its menus do not lead there (see kboard.unless_lite). The
+# files of lite/ take the place of the first two.
+LITE_EXCLUDED = (
+    "krux/pages/encryption_ui.py",
+    "krux/translations/",
+    "krux/encryption.py",
+    "krux/firmware.py",
+    "krux/kef.py",
+    "krux/printers/",
+    "krux/rotary.py",
+    "krux/pages/capture_entropy.py",
+    "krux/pages/datum_tool.py",
+    "krux/pages/device_tests.py",
+    "krux/pages/file_manager.py",
+    "krux/pages/file_operations.py",
+    "krux/pages/fill_flash.py",
+    "krux/pages/flash_tools.py",
+    "krux/pages/home_pages/bip85.py",
+    "krux/pages/home_pages/miniscript_indenter.py",
+    "krux/pages/home_pages/mnemonic_xor.py",
+    "krux/pages/home_pages/sign_message_ui.py",
+    "krux/pages/home_pages/wallet_descriptor.py",
+    "krux/pages/print_page.py",
+    "krux/pages/stack_1248.py",
+    "krux/pages/tc_code_verification.py",
+    "krux/pages/tiny_seed.py",
+    "krux/pages/tools.py",
+)
+
+
 def freeze_tree(base, package_name, excluded=()):
     for folder, dirs, files in os.walk(os.path.join(KRUX_ROOT, base, package_name)):
         dirs.sort()
@@ -46,7 +78,9 @@ def freeze_tree(base, package_name, excluded=()):
 
 
 freeze_tree("vendor/embit/src", "embit", EMBIT_EXCLUDED)
-freeze_tree("src", "krux")
+freeze_tree("src", "krux", LITE_EXCLUDED if options.lite else ())
+if options.lite:
+    freeze_tree("firmware/esp32p4/lite", "krux")
 if options.selftest:
     for name in ("boot.py", "selftest.py"):
         module(name, base_path=KRUX_ROOT + "/firmware/esp32p4/selftest")

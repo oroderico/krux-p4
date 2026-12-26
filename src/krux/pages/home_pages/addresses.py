@@ -23,6 +23,7 @@
 import gc
 from krux.display import BOTTOM_PROMPT_LINE
 from krux.krux_settings import t
+from krux.kboard import kboard
 from krux.settings import THIN_SPACE
 from krux.qr import FORMAT_NONE
 from krux.pages import (
@@ -61,15 +62,21 @@ class Addresses(Page):
                     t("List Addresses"),
                     lambda: self._receive_change_menu(self.list_address_type),
                 ),
-                (
-                    t("Export Addresses"),
+            ]
+            + (
+                []
+                if kboard.is_lite
+                else [
                     (
-                        None
-                        if not self.has_sd_card()
-                        else lambda: self._receive_change_menu(self.export_address)
-                    ),
-                ),
-            ],
+                        t("Export Addresses"),
+                        (
+                            None
+                            if not self.has_sd_card()
+                            else lambda: self._receive_change_menu(self.export_address)
+                        ),
+                    )
+                ]
+            ),
         )
         submenu.run_loop()
         return MENU_CONTINUE

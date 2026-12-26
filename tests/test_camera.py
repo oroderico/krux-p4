@@ -21,6 +21,7 @@ def test_initialize_sensors(mocker, multiple_devices):
         GC0328_ID,
         GC2145_ID,
         OV5647_ID,
+        OV5640_ID,
     )
 
     SENSORS_LIST = [
@@ -29,6 +30,7 @@ def test_initialize_sensors(mocker, multiple_devices):
         (GC0328_ID, None),
         (GC2145_ID, "config_gc_2145"),
         (OV5647_ID, None),
+        (OV5640_ID, None),
     ]
 
     n = 0
@@ -137,12 +139,13 @@ def test_toggle_mode(mocker, m5stickv):
         GC0328_ID,
         GC2145_ID,
         OV5647_ID,
+        OV5640_ID,
         QR_SCAN_MODE,
         ANTI_GLARE_MODE,
         ZOOMED_MODE,
     )
 
-    SENSORS_LIST = [OV7740_ID, OV2640_ID, GC0328_ID, GC2145_ID, OV5647_ID]
+    SENSORS_LIST = [OV7740_ID, OV2640_ID, GC0328_ID, GC2145_ID, OV5647_ID, OV5640_ID]
 
     for sensor_id in SENSORS_LIST:
         mocker.patch("krux.camera.sensor.get_id", lambda: sensor_id)

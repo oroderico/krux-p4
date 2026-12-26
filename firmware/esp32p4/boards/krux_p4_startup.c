@@ -20,6 +20,7 @@
 #include "soc/soc.h"
 #endif
 
+#ifdef KRUX_RADIO_EN_GPIO
 // Holds the Wi-Fi/Bluetooth co-processor in reset, for as long as the device
 // is powered. The pad is latched, so later GPIO calls cannot release it.
 static void radio_disable(void) {
@@ -39,6 +40,7 @@ static void radio_disable(void) {
     }
     gpio_hold_en(pin);
 }
+#endif
 
 // v3.x silicon can hold a PSRAM access for longer than the bus timeout, which
 // then turns an access that would complete into a fault.
@@ -49,6 +51,18 @@ static void bus_timeout_disable(void) {
     REG_CLR_BIT(HP_SYSTEM_CORE_IBUS_TIMEOUT_REG, HP_SYSTEM_CORE_IBUS_TIMEOUT_EN);
     #endif
 }
+
+#ifdef KRUX_SD_CS_GPIO
+// Tells the card to ignore what goes to the display through the same wires
+static void sd_deselect(void) {
+    const gpio_config_t cfg = {
+        .pin_bit_mask = 1ULL << KRUX_SD_CS_GPIO,
+        .mode = GPIO_MODE_OUTPUT,
+    };
+    gpio_set_level(KRUX_SD_CS_GPIO, 1);
+    gpio_config(&cfg);
+}
+#endif
 
 #ifdef KRUX_TOUCH_RST_GPIO
 // Krux's touch drivers for this panel expect a controller out of reset
@@ -66,8 +80,26 @@ static void touch_reset(void) {
 }
 #endif
 
+#ifdef KRUX_WAKE_GPIO
+// Turning off left the backlight and the camera held off (modules/esp/mod_system.c)
+static void hold_release(void) {
+    gpio_hold_dis(KRUX_LCD_BACKLIGHT_GPIO);
+    #ifdef KRUX_CAM_PWDN_GPIO
+    gpio_hold_dis(KRUX_CAM_PWDN_GPIO);
+    #endif
+}
+#endif
+
 void krux_p4_startup(void) {
+    #ifdef KRUX_RADIO_EN_GPIO
     radio_disable();
+    #endif
+    #ifdef KRUX_WAKE_GPIO
+    hold_release();
+    #endif
+    #ifdef KRUX_SD_CS_GPIO
+    sd_deselect();
+    #endif
     #ifdef KRUX_TOUCH_RST_GPIO
     touch_reset();
     #endif

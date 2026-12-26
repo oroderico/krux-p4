@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the ESP32-P4 firmware.
+# Builds the firmware of the ESP32 boards.
 #
 #   ./build.sh [--base | --selftest] [--pre-rev3] [board]
 #
@@ -64,5 +64,6 @@ rm -f "$build/sdkconfig"
 idf.py -C "$here" -B "$build" "${args[@]}" build
 
 # One image with everything, to be written at 0x0
-(cd "$build" && python -m esptool --chip esp32p4 merge_bin -o "krux-$name.bin" @flash_args)
+chip="$(sed -n 's/^set(IDF_TARGET \(.*\))$/\1/p' "$here/boards/$board/mpconfigboard.cmake")"
+(cd "$build" && python -m esptool --chip "$chip" merge_bin -o "krux-$name.bin" @flash_args)
 sha256sum "$build/krux-$name.bin"

@@ -37,6 +37,7 @@ from krux.display import BOTTOM_PROMPT_LINE
 from krux.qr import FORMAT_UR
 from krux.key import Key
 from krux.krux_settings import t
+from krux.kboard import kboard
 
 DIGITS_HEX = "0123456789ABCDEF"
 DIGITS_OCT = "01234567"
@@ -56,9 +57,13 @@ class MnemonicLoader(Page):
             [
                 (t("QR Code"), self.load_key_from_qr_code),
                 (t("Words"), self.load_key_from_text),
-                (t("From Storage"), self.load_mnemonic_from_storage),
-                (t("Other Formats"), self.load_other_formats),
-            ],
+            ]
+            + kboard.unless_lite(
+                [
+                    (t("From Storage"), self.load_mnemonic_from_storage),
+                    (t("Other Formats"), self.load_other_formats),
+                ]
+            ),
         )
         index, status = submenu.run_loop()
         if index == submenu.back_index:

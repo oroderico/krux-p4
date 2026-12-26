@@ -23,6 +23,7 @@
 import time
 from Maix import GPIO
 from fpioa_manager import fm
+from krux.kboard import kboard
 from krux.touchscreens import Touchscreen
 from krux.i2c import i2c_bus
 
@@ -100,7 +101,8 @@ class CST816(Touchscreen):
                 y = ((touch_data[4] & 0x0F) << 8) | touch_data[5]
 
                 if points > 0 and event == EVENT_TOUCH_CONTACT:
-                    x = max(0, SCREEN_WIDTH - x)
+                    if not kboard.is_wave_s3_2:
+                        x = max(0, SCREEN_WIDTH - x)
                     return (x, y)
 
         except Exception as e:

@@ -2,7 +2,7 @@
  * The MIT License (MIT)
  * Copyright (c) 2021-2026 Krux contributors
  *
- * An ST7796 on an SPI bus, which keeps the picture in its own memory.
+ * An ST7796 or an ST7789 on an SPI bus, which keep the picture in their own memory.
  *
  * Panel wiring and set-up adapted from Kern (MIT), components/wave_35. The
  * ST7796 register values are the defaults of Espressif's esp_lcd_st7796
@@ -20,9 +20,12 @@
 #include "panel.h"
 #include "py/mphal.h"
 
+#define CMD_SWRESET (0x01)
+#define CMD_SLPIN (0x10)
 #define CMD_SLPOUT (0x11)
 #define CMD_INVOFF (0x20)
 #define CMD_INVON (0x21)
+#define CMD_DISPOFF (0x28)
 #define CMD_DISPON (0x29)
 #define CMD_CASET (0x2A)
 #define CMD_RASET (0x2B)
@@ -39,6 +42,7 @@
 // once, and its DMA cannot read PSRAM.
 _Static_assert(KRUX_STRIPE_PIXELS * 2 <= 32767, "too much for one transaction");
 
+#if !KRUX_LCD_ST7789
 typedef struct {
     uint8_t cmd;
     uint8_t len;
@@ -60,6 +64,7 @@ static const panel_cmd_t st7796_init[] = {
     { 0xF0, 1, { 0x3C } },
     { 0xF0, 1, { 0x69 } },
 };
+#endif
 
 static spi_device_handle_t spi;
 static uint8_t *dma_buffer;
@@ -121,7 +126,11 @@ void krux_panel_start(uint16_t *stripe, const krux_orientation_t *look, bool inv
     dma_buffer = (uint8_t *)stripe;
     if (spi == NULL) {
         const gpio_config_t io = {
-            .pin_bit_mask = (1ULL << KRUX_LCD_DC_GPIO) | (1ULL << KRUX_LCD_RST_GPIO),
+            .pin_bit_mask = 1ULL << KRUX_LCD_DC_GPIO
+                #ifdef KRUX_LCD_RST_GPIO
+                | 1ULL << KRUX_LCD_RST_GPIO
+                #endif
+            ,
             .mode = GPIO_MODE_OUTPUT,
         };
         krux_panel_check(gpio_config(&io));
@@ -144,18 +153,24 @@ void krux_panel_start(uint16_t *stripe, const krux_orientation_t *look, bool inv
         krux_panel_check(spi_bus_add_device(SPI2_HOST, &dev, &spi));
     }
 
+    #ifdef KRUX_LCD_RST_GPIO
     gpio_set_level(KRUX_LCD_RST_GPIO, 0);
     mp_hal_delay_ms(10);
     gpio_set_level(KRUX_LCD_RST_GPIO, 1);
+    #else
+    krux_panel_command(CMD_SWRESET, NULL, 0);
+    #endif
     mp_hal_delay_ms(120);
 
     krux_panel_command(CMD_SLPOUT, NULL, 0);
     mp_hal_delay_ms(120);
     krux_panel_orient(look);
     krux_panel_command(CMD_COLMOD, (const uint8_t[]) { 0x55 }, 1); // 16 bits per pixel
+    #if !KRUX_LCD_ST7789 // which starts with good values
     for (size_t i = 0; i < MP_ARRAY_SIZE(st7796_init); i++) {
         krux_panel_command(st7796_init[i].cmd, st7796_init[i].data, st7796_init[i].len);
     }
+    #endif
     krux_panel_command(invert != KRUX_LCD_INVERT ? CMD_INVON : CMD_INVOFF, NULL, 0);
 }
 
@@ -164,7 +179,14 @@ void krux_panel_on(void) {
 }
 
 void krux_panel_wipe(void) {
-    // Nothing of it is in the memory of the ESP32-P4
+    // Nothing of it is in the memory of the chip, but a panel without a reset would show
+    // it until Krux starts again
+    #ifndef KRUX_LCD_RST_GPIO
+    if (spi != NULL) {
+        krux_panel_command(CMD_DISPOFF, NULL, 0);
+        krux_panel_command(CMD_SLPIN, NULL, 0);
+    }
+    #endif
 }
 
 #endif

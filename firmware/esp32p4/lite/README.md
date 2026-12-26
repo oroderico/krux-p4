@@ -1,0 +1,75 @@
+# Krux Lite
+
+The poor man's Krux: only the essential features, on a small and cheap board.
+
+> **This is a proof of concept. It is not recommended for use.** Do not load a seed that
+> holds real bitcoin, now or later: testnet coins and throwaway seeds only. It is an
+> unofficial experiment, not a release of the Krux project.
+
+## Why
+
+It began as a dare: does Krux fit on a 2 inch board that costs little, and how much can be
+taken out before it is no longer useful? What is left is one path, from a seed to a signed
+transaction, and nothing to remember it by: turned off, it is as empty as before.
+
+- **Little to buy.** One board that already has the screen, the touch and the camera.
+- **Little to learn.** Load a seed, check an address, review, sign, turn off.
+- **Nothing to keep.** No seed is ever written, so there is none to find in the flash.
+
+It is meant for trying things out and for learning. To keep real money, use a device that
+[Krux](https://github.com/selfcustody/krux) supports.
+
+## Why not to use it
+
+- Nobody but its author has reviewed it, and it has run on a single board.
+- The Wi-Fi and Bluetooth radio is inside the ESP32-S3. The firmware has no driver for it,
+  but nothing in the hardware holds it off.
+- The images are not signed, and secure boot and flash encryption are not on: whoever has
+  the board in hand for a minute can put another firmware in it, and nothing would tell.
+- There is no secure element, and no tamper check.
+
+## What it has
+
+A board asks for it with `"lite": True` in the `krux` part of its `board.py`, and by using
+`manifest_lite.py`.
+
+| Board | Hardware |
+|---|---|
+| `wave_s3_2` | Waveshare ESP32-S3-Touch-LCD-2 (ESP32-S3R8, 2" 240x320, touch, OV5640) |
+
+It is amnesic: the seed is never stored, encrypted or not. Only the settings are kept in
+the flash.
+
+- **Has:** seed loaded from a QR code or typed, new seed from D6 rolls or chosen words,
+  passphrase, mainnet and testnet, Native Segwit and Taproot single-sig, extended public
+  key, address check, PSBT signing over QR codes with all the warnings of Krux, backup as
+  words or QR code, themes, brightness, screensaver and automatic shutdown.
+- **Leaves out:** SD card, printers, metal plates and other seed formats, encryption,
+  multisig and miniscript (whose transactions it refuses), wallet descriptors, BIP85,
+  Mnemonic XOR, message signing, tools, tamper check, entropy from the camera, D20 and
+  the other languages.
+
+The files here take the place of Krux's own ones of the same name. The menus are filtered
+by `kboard.is_lite`.
+
+## State on `wave_s3_2`
+
+Screen, touch, turning off and reading a QR code with the camera work on the board, and
+the crypto self test passes there (`./build.sh --selftest wave_s3_2`). A single-sig Native
+Segwit test transaction was signed on it over QR codes, with the same signature as embit
+makes on a PC, and a transaction with testnet coins that it signed was broadcast. The
+battery has not been tried.
+
+The font is Terminus Bold 10x20 (OFL), written by `boards/wave_s3_2/make_font.py`: the
+8x16 of the other boards with a screen of this size is too small to read at 2 inches.
+
+Turning off is deep sleep, after the memory is wiped. BOOT wakes the board up.
+
+Building needs the Xtensa compiler of ESP-IDF (`install.sh esp32s3`).
+
+## Credits
+
+[Krux](https://github.com/selfcustody/krux) is nearly all of it. The wiring and the way to
+turn off come from the schematic of Waveshare and from
+[Blockstream Jade](https://github.com/Blockstream/Jade) (MIT), and part of the camera
+settings from the OpenMV driver in MaixPy (MIT).
