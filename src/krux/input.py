@@ -125,7 +125,8 @@ class Input:
             self.page = None
         if self.page_prev and self.page_prev_value() == PRESSED:
             self.page_prev = None
-        if self.touch and self.touch_value() == PRESSED:
+        # The ESP32-P4 boards have no button to select, so they keep the touch
+        if self.touch and not kboard.is_esp32p4 and self.touch_value() == PRESSED:
             self.touch = None
             kboard.has_touchscreen = None
 

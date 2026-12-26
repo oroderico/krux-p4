@@ -202,7 +202,7 @@ git diff upstream/develop...HEAD -- src
 | `boot.py` | calls another updater (`shims/ota_update.py`) on boards with ESP32 firmware slots | the one of Krux writes to K210 boot addresses, where the ESP32-P4 has its bootloader |
 | `krux/kboard.py` | `is_wave_35`, `is_wave_43`, `is_esp32p4`, `has_large_display` and `has_ota_slots` | describe the board to the rest of the code |
 | `krux/camera.py` | exposure and zoom of the OV5647 | Krux did not know this sensor |
-| `krux/input.py` | the lower button can be the one of the power chip, and a touch controller may have no interrupt pin | that is how these boards are wired |
+| `krux/input.py` | the lower button can be the one of the power chip, a touch controller may have no interrupt pin, and a finger on the screen at start does not turn the touch off | that is how these boards are wired, with no button to select |
 | `krux/touch.py`, `krux/touchscreens/gt911_polled.py` | a driver for a GT911 without an interrupt pin | the 4.3 inch board has it that way |
 | `krux/display.py`, `krux/pages/qr_capture.py`, `capture_entropy.py`, `fill_flash.py`, `tiny_seed.py` | the layout of the Maix Amigo also applies to these boards | same 320x480 screen, or taller |
 | `krux/pages/mnemonic_loader.py` | a SeedQR is also read when `latin-1` is unknown | current MicroPython refuses it, the one of the K210 ignores the name |
@@ -263,8 +263,8 @@ values come from Espressif's `esp_lcd_st7796`, and those of the OV5647 from its
 this chip, found and first fixed two faults of the K210's `qrcode` module, which
 `modules/krux_libs/mod_qrcode.c` avoids. That port had the 4.3 inch board before this
 one, and the ideas of drawing on a smaller screen shown 1.5 times larger, and of
-dropping the touch that caused a restart, are from there. So is that of keeping a
-storage that cannot be read.
+dropping the touch that caused a restart, are from there. So are those of keeping a
+storage that cannot be read, and the touch when a finger is on the screen at start.
 
 The notices of the MIT projects are in [licenses/MIT.txt](licenses/MIT.txt), and the
 Apache-2.0 text is in [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt).
