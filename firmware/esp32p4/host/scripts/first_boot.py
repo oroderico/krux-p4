@@ -17,24 +17,29 @@ def steps():
     before = dict(PWM.duties)
     user.choose(">")
     yield
-    assert PWM.duties[28] > before[28], "backlight did not change"
+    pin = config["krux"]["pins"]["BACKLIGHT"]
+    change = PWM.duties[pin] - before[pin]
+    if config["board_info"].get("BACKLIGHT_INVERTED"):
+        change = -change
+    assert change > 0, "backlight did not change"
     user.shot("brightness")
     user.choose("Go")
     yield
     # The upper button goes up and the lower one down. The first press only shows
     # the selection.
-    user.button("PWR")
+    user.button("DOWN")
     yield
     start = user.selected
     order = ["Buttons", "Display", "Printer", "Touchscreen", "< Back"]
-    user.button("PWR")
+    user.button("DOWN")
     yield
-    user.shot("PWR")
+    user.shot("down")
     assert user.selected == order[order.index(start) + 1], (start, user.selected)
-    user.button("BOOT")
-    yield
-    user.shot("BOOT")
-    assert user.selected == start, (start, user.selected)
+    if "BUTTON_C" in config["krux"]["pins"]:
+        user.button("BOOT")
+        yield
+        user.shot("up")
+        assert user.selected == start, (start, user.selected)
     for _ in range(2):
         user.choose("< Back")
         yield
@@ -42,4 +47,5 @@ def steps():
     user.shot("back")
 
 
+from board import config
 from umachine import PWM

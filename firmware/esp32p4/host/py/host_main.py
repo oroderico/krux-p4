@@ -11,6 +11,7 @@ import os
 import sys
 import time
 import _system
+import board
 import crash
 import esp32
 import hostsim
@@ -92,13 +93,17 @@ class User:
         """Taps the center of a touch region: a menu item, a key..."""
         touch = self.ctx.input.touch
         xs = touch.x_regions or [0, 320]
-        ys = touch.y_regions or [0, 480]
+        ys = touch.y_regions or [0, board.config["lcd"]["width"]]
         cols = len(xs) - 1
         x, y = index % cols, index // cols
         self.tap((xs[x] + xs[x + 1]) // 2, (ys[y] + ys[y + 1]) // 2)
 
     def button(self, name):
-        """BOOT (upper) or PWR (lower)"""
+        """BOOT or PWR, which not all boards can read. DOWN is the one that goes to
+        the next item."""
+        if name == "DOWN":
+            has_both = "BUTTON_C" in board.config["krux"]["pins"]
+            name = "PWR" if has_both else "BOOT"
         if name == "BOOT":
             umachine.Pin.drive(35, 0)
             self._later(lambda: umachine.Pin.drive(35, 1))

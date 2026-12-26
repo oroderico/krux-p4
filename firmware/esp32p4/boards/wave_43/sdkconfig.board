@@ -1,0 +1,5 @@
+# Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3: a 32 MB flash, of which Krux uses 16
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+
+# The picture is sent to the panel all the time, also while the flash is written
+CONFIG_LCD_DSI_ISR_CACHE_SAFE=y

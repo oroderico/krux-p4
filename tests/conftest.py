@@ -4,6 +4,7 @@ from tests.shared_mocks import (
     DeflateIO,
     board_amigo,
     board_wave_35,
+    board_wave_43,
     board_dock,
     board_cube,
     board_m5stickv,
@@ -144,6 +145,15 @@ def wave_35(monkeypatch, mp_modules):
     import sys
 
     monkeypatch.setitem(sys.modules, "board", board_wave_35())
+    reset_krux_modules()
+
+
+@pytest.fixture
+def wave_43(monkeypatch, mp_modules):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "board", board_wave_43())
+    monkeypatch.setitem(sys.modules, "pmu", None)
     reset_krux_modules()
 
 

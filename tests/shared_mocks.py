@@ -525,6 +525,37 @@ def board_wave_35():
     )
 
 
+def board_wave_43():
+    return mock.MagicMock(
+        config={
+            "type": "wave_43",
+            "lcd": {"height": 320, "width": 533, "invert": 0, "lcd_type": 0},
+            "sdcard": {},
+            "board_info": {
+                "BOOT_KEY": 35,
+                "I2C_SDA": 7,
+                "I2C_SCL": 8,
+                "BACKLIGHT_INVERTED": True,
+                "FREE_PINS": (),
+            },
+            "krux": {
+                "pins": {
+                    "BUTTON_B": 35,
+                    "I2C_SDA": 7,
+                    "I2C_SCL": 8,
+                    "BACKLIGHT": 26,
+                },
+                "display": {
+                    "touch": True,
+                    "panel_width": 480,
+                    "font": [12, 24],
+                    "font_wide": [24, 24],
+                },
+            },
+        }
+    )
+
+
 def board_dock():
     return mock.MagicMock(
         config={

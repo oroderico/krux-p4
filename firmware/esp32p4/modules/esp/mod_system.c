@@ -4,7 +4,8 @@
  *
  * _system: the way to restart without leaving secrets in the external RAM, which
  * keeps its contents. The images of the camera, which may show a seed or be what one
- * was made from, and the Python heap, where Krux has its keys, are wiped first.
+ * was made from, the picture on the screen, where the panel has no memory of its own,
+ * and the Python heap, where Krux has its keys, are wiped first.
  *
  * It also takes the place of the Python console. The firmware has no compiler, so
  * MicroPython leaves these functions out, and still calls them if Krux ever ends.
@@ -15,6 +16,7 @@
 #include "camera_hw.h"
 #include "esp_cache.h"
 #include "esp_system.h"
+#include "panel.h"
 #include "py/mpstate.h"
 #include "py/obj.h"
 #include "py/runtime.h"
@@ -23,6 +25,7 @@
 // No Python code can run after this starts, in any thread: it holds the GIL
 static MP_NORETURN void wipe_and_restart(void) {
     krux_camera_wipe(); // needs the heap as it is, for the interrupts meanwhile
+    krux_panel_wipe();
     for (mp_state_mem_area_t *area = &MP_STATE_MEM(area); area != NULL; area = area->next) {
         const size_t size = area->gc_pool_end - area->gc_pool_start;
         memset(area->gc_pool_start, 0, size);

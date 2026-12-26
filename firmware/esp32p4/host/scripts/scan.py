@@ -56,7 +56,7 @@ def steps():
     yield 5
     user.shot("preview")
     for mode in ("Anti-glare", "Zoomed", "Standard"):
-        user.button("PWR")
+        user.button("DOWN")
         yield 5
         user.expect(mode)
         user.shot(mode)

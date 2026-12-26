@@ -1,6 +1,7 @@
 """Fake hardware with the interface of the ESP32 machine module: pins, timers,
-an SD card kept in a file, and an I2C bus with the board's two chips."""
+an SD card kept in a file, and an I2C bus with the chips of the board."""
 
+import board
 import hostsim
 import os
 
@@ -50,6 +51,32 @@ class FakeFT6336(Chip):
         self.regs[0x02] = 0
 
 
+class FakeGT911:
+    """Touch controller of the larger boards, whose registers have 16 bit addresses.
+    It gives positions on the panel, and reports again and again until released."""
+
+    def __init__(self):
+        self.regs = bytearray(0x20)  # from 0x8140
+        self.pressed = False
+
+    def read(self, reg, count):
+        return bytes(self.regs[reg - 0x8140 :][:count])
+
+    def write(self, reg, data):
+        assert (reg, len(data)) == (0x814E, 1), "wrote on its configuration"
+        self.regs[0x0E] = 0x81 if self.pressed else data[0]
+
+    def press(self, x, y):
+        self.pressed = True
+        x, y = x * 3 // 2, y * 3 // 2
+        self.regs[0x0E] = 0x81
+        self.regs[0x10:0x14] = bytes([x & 255, x >> 8, y & 255, y >> 8])
+
+    def release(self):
+        self.pressed = False
+        self.regs[0x0E] = 0x80
+
+
 class FakeOV5647:
     """Camera sensor, whose registers have 16 bit addresses"""
 
@@ -65,9 +92,13 @@ class FakeOV5647:
 
 
 pmu = FakeAXP2101()
-touch = FakeFT6336()
 camera = FakeOV5647()
-chips = {0x34: pmu, 0x36: camera, 0x38: touch}
+if board.config["type"] == "wave_43":
+    touch = FakeGT911()
+    chips = {0x14: touch, 0x36: camera}
+else:
+    touch = FakeFT6336()
+    chips = {0x34: pmu, 0x36: camera, 0x38: touch}
 
 
 class Pin:
@@ -110,9 +141,9 @@ class I2C:
         return sorted(chips)
 
     def _chip(self, addr, addrsize):
-        assert addrsize == (16 if addr == 0x36 else 8)
         if addr not in chips:
             raise OSError(19)
+        assert addrsize == (8 if addr in (0x34, 0x38) else 16)
         return chips[addr]
 
     def readfrom_mem(self, addr, reg, count, *, addrsize=8):

@@ -2,129 +2,42 @@
  * The MIT License (MIT)
  * Copyright (c) 2021-2026 Krux contributors
  *
- * lcd: the part of the MaixPy lcd module that Krux uses, for SPI panels on the
- * ESP32-P4. Drawing follows the K210 module: immediate, no frame buffer, same
- * coordinates and same colours.
+ * lcd: the part of the MaixPy lcd module that Krux uses. Drawing follows the K210
+ * module: immediate, same coordinates and same colours. What is particular to each
+ * kind of display is behind panel.h.
  *
  * Colours are RGB565 with the bytes swapped (red is 0x00F8), so storing them
- * as little endian integers yields the byte order the panel expects.
- *
- * Panel wiring and set-up adapted from Kern (MIT), components/wave_35. The
- * ST7796 register values are the defaults of Espressif's esp_lcd_st7796
- * component (Apache-2.0).
+ * as little endian integers yields the byte order an SPI panel expects.
  */
 
 #include <math.h>
 #include <string.h>
 
-#include "driver/gpio.h"
-#include "driver/spi_master.h"
 #include "esp_heap_caps.h"
 #include "krux_font.h"
 #include "mod_image.h"
+#include "panel.h"
 #include "py/mperrno.h"
-#include "py/mphal.h"
 #include "py/obj.h"
 #include "py/objstr.h"
 #include "py/runtime.h"
 #include "py/unicode.h"
 
-#define CMD_SLPOUT (0x11)
-#define CMD_INVOFF (0x20)
-#define CMD_INVON (0x21)
-#define CMD_DISPON (0x29)
-#define CMD_CASET (0x2A)
-#define CMD_RASET (0x2B)
-#define CMD_RAMWR (0x2C)
-#define CMD_MADCTL (0x36)
-#define CMD_COLMOD (0x3A)
-
-#define MADCTL_MY (0x80)
-#define MADCTL_MX (0x40)
-#define MADCTL_MV (0x20)
-#define MADCTL_BGR (0x08)
-
-// One stripe goes out per SPI transaction. The peripheral cannot send more than
-// 32 KB at once, and its DMA cannot read PSRAM. 12800 pixels hold a full width
-// line of text in either orientation.
-#define STRIPE_PIXELS (12800)
-
 #define COLOR_BLACK (0x0000)
 #define COLOR_WHITE (0xFFFF)
 #define COLOR_RED (0x00F8)
 
-typedef struct {
-    uint8_t cmd;
-    uint8_t len;
-    uint8_t data[14];
-} panel_cmd_t;
-
-// Command set 2 is unlocked by the first two and locked by the last two
-static const panel_cmd_t st7796_init[] = {
-    { 0xF0, 1, { 0xC3 } },
-    { 0xF0, 1, { 0x96 } },
-    { 0xB4, 1, { 0x01 } },
-    { 0xB7, 1, { 0xC6 } },
-    { 0xE8, 8, { 0x40, 0x8A, 0x00, 0x00, 0x29, 0x19, 0xA5, 0x33 } },
-    { 0xC1, 1, { 0x06 } },
-    { 0xC2, 1, { 0xA7 } },
-    { 0xC5, 1, { 0x18 } },
-    { 0xE0, 14, { 0xF0, 0x09, 0x0B, 0x06, 0x04, 0x15, 0x2F, 0x54, 0x42, 0x3C, 0x17, 0x14, 0x18, 0x1B } },
-    { 0xE1, 14, { 0xF0, 0x09, 0x0B, 0x06, 0x04, 0x03, 0x2D, 0x43, 0x42, 0x3B, 0x16, 0x14, 0x17, 0x1B } },
-    { 0xF0, 1, { 0x3C } },
-    { 0xF0, 1, { 0x69 } },
-};
-
 static struct {
-    spi_device_handle_t spi;
     uint16_t *stripe;
     bool ready;
-    uint8_t rotation;
-    // Relative to how this board's panel has to be driven, so that Krux asks
-    // for "not inverted, not mirrored, RGB" on every board that looks right
-    bool mirror;
-    bool invert;
-    bool swap_red_blue;
+    krux_orientation_t look;
 } lcd;
-
-/****************************** SPI ******************************/
-
-static void check(esp_err_t err) {
-    if (err != ESP_OK) {
-        mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("lcd error 0x%x"), err);
-    }
-}
-
-static void spi_send(const void *data, size_t len, bool is_command) {
-    if (len == 0) {
-        return;
-    }
-    spi_transaction_t t = { .length = len * 8 };
-    if (len <= sizeof(t.tx_data)) {
-        t.flags = SPI_TRANS_USE_TXDATA;
-        memcpy(t.tx_data, data, len);
-    } else {
-        t.tx_buffer = data;
-    }
-    gpio_set_level(KRUX_LCD_DC_GPIO, is_command ? 0 : 1);
-    check(spi_device_polling_transmit(lcd.spi, &t));
-}
-
-static void send_cmd(uint8_t cmd, const uint8_t *data, size_t len) {
-    spi_send(&cmd, 1, true);
-    if (len > 4) {
-        // The stripe is DMA capable, flash and stack may not be
-        memcpy(lcd.stripe, data, len);
-        data = (const uint8_t *)lcd.stripe;
-    }
-    spi_send(data, len, false);
-}
 
 /****************************** Geometry ******************************/
 
 // Rotations 0 and 2 are landscape, 1 and 3 portrait, as in MaixPy
 static bool is_landscape(void) {
-    return (lcd.rotation & 1) == 0;
+    return (lcd.look.rotation & 1) == 0;
 }
 
 static int lcd_w(void) {
@@ -133,32 +46,6 @@ static int lcd_w(void) {
 
 static int lcd_h(void) {
     return is_landscape() ? KRUX_LCD_WIDTH : KRUX_LCD_HEIGHT;
-}
-
-static void apply_madctl(void) {
-    // MaixPy's DIR_* values for each rotation, and the ones it uses for
-    // mirrored panels. The panel of this board is wired mirrored.
-    static const uint8_t normal[4] = {
-        MADCTL_MV | MADCTL_MY, 0, MADCTL_MV | MADCTL_MX, MADCTL_MX | MADCTL_MY
-    };
-    static const uint8_t mirrored[4] = {
-        MADCTL_MV, MADCTL_MX, MADCTL_MV | MADCTL_MX | MADCTL_MY, MADCTL_MY
-    };
-    bool mirror = lcd.mirror != KRUX_LCD_MIRROR;
-    bool bgr = lcd.swap_red_blue != KRUX_LCD_BGR;
-    const int rotation = lcd.rotation ^ (KRUX_LCD_TURN_LANDSCAPE && is_landscape() ? 2 : 0);
-    uint8_t value = (mirror ? mirrored : normal)[rotation] | (bgr ? MADCTL_BGR : 0);
-    send_cmd(CMD_MADCTL, &value, 1);
-}
-
-static void set_window(int x, int y, int w, int h) {
-    const int x2 = x + w - 1, y2 = y + h - 1;
-    const uint8_t cols[4] = { x >> 8, x, x2 >> 8, x2 };
-    const uint8_t rows[4] = { y >> 8, y, y2 >> 8, y2 };
-    send_cmd(CMD_CASET, cols, 4);
-    send_cmd(CMD_RASET, rows, 4);
-    const uint8_t cmd = CMD_RAMWR;
-    spi_send(&cmd, 1, true);
 }
 
 /****************************** Drawing ******************************/
@@ -183,17 +70,15 @@ static void fill(int x1, int y1, int x2, int y2, uint16_t color) {
     if (w <= 0 || y2 <= y1) {
         return;
     }
-    const int max_rows = STRIPE_PIXELS / w;
+    const int max_rows = KRUX_STRIPE_PIXELS / w;
     const int first_rows = MIN(max_rows, y2 - y1);
-    // The commands in between reuse no more than 4 bytes, through tx_data, so
-    // the stripe is filled only once
+    // Writing leaves the stripe as it is, so it is filled only once
     for (int i = 0; i < first_rows * w; i++) {
         lcd.stripe[i] = color;
     }
     for (int y = y1; y < y2; y += max_rows) {
         const int rows = MIN(max_rows, y2 - y);
-        set_window(x1, y, w, rows);
-        spi_send(lcd.stripe, rows * w * 2, false);
+        krux_panel_write(x1, y, w, rows, lcd.stripe);
     }
 }
 
@@ -210,8 +95,7 @@ static void draw_stripe(int x, int y, int w, int h) {
             memmove(lcd.stripe + row * visible_w, lcd.stripe + row * w, visible_w * 2);
         }
     }
-    set_window(x, y, visible_w, visible_h);
-    spi_send(lcd.stripe, visible_w * visible_h * 2, false);
+    krux_panel_write(x, y, visible_w, visible_h, lcd.stripe);
 }
 
 // Quadrants: 0 all, 1 top right, 2 top left, 3 bottom left, 4 bottom right
@@ -275,58 +159,17 @@ static mp_obj_t py_lcd_init(size_t n_args, const mp_obj_t *pos_args, mp_map_t *k
     mp_map_elem_t *invert = mp_map_lookup(kw_args, MP_OBJ_NEW_QSTR(MP_QSTR_invert), MP_MAP_LOOKUP);
 
     if (lcd.stripe == NULL) {
-        lcd.stripe = heap_caps_aligned_alloc(64, STRIPE_PIXELS * 2, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+        lcd.stripe = heap_caps_aligned_alloc(64, KRUX_STRIPE_PIXELS * 2, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
         if (lcd.stripe == NULL) {
             mp_raise_OSError(MP_ENOMEM);
         }
     }
-    if (lcd.spi == NULL) {
-        const gpio_config_t io = {
-            .pin_bit_mask = (1ULL << KRUX_LCD_DC_GPIO) | (1ULL << KRUX_LCD_RST_GPIO),
-            .mode = GPIO_MODE_OUTPUT,
-        };
-        check(gpio_config(&io));
-        const spi_bus_config_t bus = {
-            .sclk_io_num = KRUX_LCD_CLK_GPIO,
-            .mosi_io_num = KRUX_LCD_MOSI_GPIO,
-            .miso_io_num = GPIO_NUM_NC,
-            .quadwp_io_num = GPIO_NUM_NC,
-            .quadhd_io_num = GPIO_NUM_NC,
-            .max_transfer_sz = STRIPE_PIXELS * 2,
-        };
-        check(spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO));
-        const spi_device_interface_config_t dev = {
-            .clock_speed_hz = KRUX_LCD_FREQ_HZ,
-            .mode = KRUX_LCD_SPI_MODE,
-            .spics_io_num = KRUX_LCD_CS_GPIO,
-            .queue_size = 1,
-            .flags = SPI_DEVICE_HALFDUPLEX | SPI_DEVICE_NO_DUMMY,
-        };
-        check(spi_bus_add_device(SPI2_HOST, &dev, &lcd.spi));
-    }
-
-    lcd.rotation = 0;
-    lcd.mirror = false;
-    lcd.swap_red_blue = false;
-    lcd.invert = invert != NULL && mp_obj_is_true(invert->value);
-
-    gpio_set_level(KRUX_LCD_RST_GPIO, 0);
-    mp_hal_delay_ms(10);
-    gpio_set_level(KRUX_LCD_RST_GPIO, 1);
-    mp_hal_delay_ms(120);
-
-    send_cmd(CMD_SLPOUT, NULL, 0);
-    mp_hal_delay_ms(120);
-    apply_madctl();
-    send_cmd(CMD_COLMOD, (const uint8_t[]) { 0x55 }, 1); // 16 bits per pixel
-    for (size_t i = 0; i < MP_ARRAY_SIZE(st7796_init); i++) {
-        send_cmd(st7796_init[i].cmd, st7796_init[i].data, st7796_init[i].len);
-    }
-    send_cmd(lcd.invert != KRUX_LCD_INVERT ? CMD_INVON : CMD_INVOFF, NULL, 0);
+    lcd.look = (krux_orientation_t) { 0 };
+    krux_panel_start(lcd.stripe, &lcd.look, invert != NULL && mp_obj_is_true(invert->value));
     lcd.ready = true;
     // Clear before turning the display on, its memory holds noise at power up
     fill(0, 0, lcd_w(), lcd_h(), COLOR_BLACK);
-    send_cmd(CMD_DISPON, NULL, 0);
+    krux_panel_on();
     return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_KW(py_lcd_init_obj, 0, py_lcd_init);
@@ -348,28 +191,28 @@ static mp_obj_t py_lcd_rotation(size_t n_args, const mp_obj_t *args) {
         if (rotation < 0 || rotation > 3) {
             mp_raise_ValueError(MP_ERROR_TEXT("value:[0,3]"));
         }
-        lcd.rotation = rotation;
-        apply_madctl();
+        lcd.look.rotation = rotation;
+        krux_panel_orient(&lcd.look);
     }
-    return MP_OBJ_NEW_SMALL_INT(lcd.rotation);
+    return MP_OBJ_NEW_SMALL_INT(lcd.look.rotation);
 }
 static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(py_lcd_rotation_obj, 0, 1, py_lcd_rotation);
 
 static mp_obj_t py_lcd_mirror(size_t n_args, const mp_obj_t *args) {
     if (n_args > 0) {
         check_ready();
-        lcd.mirror = mp_obj_is_true(args[0]);
-        apply_madctl();
+        lcd.look.mirror = mp_obj_is_true(args[0]);
+        krux_panel_orient(&lcd.look);
     }
-    return mp_obj_new_bool(lcd.mirror);
+    return mp_obj_new_bool(lcd.look.mirror);
 }
 static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(py_lcd_mirror_obj, 0, 1, py_lcd_mirror);
 
 static mp_obj_t py_lcd_bgr_to_rgb(size_t n_args, const mp_obj_t *args) {
     if (n_args > 0) {
         check_ready();
-        lcd.swap_red_blue = mp_obj_is_true(args[0]);
-        apply_madctl();
+        lcd.look.swap_red_blue = mp_obj_is_true(args[0]);
+        krux_panel_orient(&lcd.look);
     }
     return mp_const_none;
 }
@@ -392,7 +235,7 @@ static mp_obj_t py_lcd_register(mp_obj_t reg_in, mp_obj_t data_in) {
             data[i] = mp_obj_get_int(items[i]);
         }
     }
-    send_cmd(mp_obj_get_int(reg_in), data, len);
+    krux_panel_command(mp_obj_get_int(reg_in), data, len);
     return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_2(py_lcd_register_obj, py_lcd_register);
@@ -498,7 +341,7 @@ static mp_obj_t py_lcd_draw_string(size_t n_args, const mp_obj_t *args) {
     const uint16_t color = n_args > 3 ? get_color(args[3]) : COLOR_RED;
     const uint16_t background = n_args > 4 ? get_color(args[4]) : COLOR_BLACK;
     const int height = krux_font_height();
-    const int max_width = STRIPE_PIXELS / height;
+    const int max_width = KRUX_STRIPE_PIXELS / height;
 
     // The text goes out in runs that fit the stripe
     while (s < end && x < lcd_w()) {
@@ -547,11 +390,11 @@ static mp_obj_t py_lcd_draw_qr_code_binary(size_t n_args, const mp_obj_t *args) 
 
     const int size = (int)sqrtf(code.len * 8);
     const int scale = max_width / (size + 2); // one module of border on each side
-    if (size == 0 || scale == 0 || max_width > STRIPE_PIXELS) {
+    if (size == 0 || scale == 0 || max_width > KRUX_STRIPE_PIXELS) {
         return mp_const_none;
     }
     const int border = (max_width - size * scale) / 2;
-    const int max_rows = STRIPE_PIXELS / max_width;
+    const int max_rows = KRUX_STRIPE_PIXELS / max_width;
     for (int y = 0; y < max_width; y += max_rows) {
         const int rows = MIN(max_rows, max_width - y);
         uint16_t *out = lcd.stripe;
@@ -606,7 +449,7 @@ static mp_obj_t py_lcd_display(size_t n_args, const mp_obj_t *pos_args, mp_map_t
     if (w == 0 || h == 0) {
         return mp_const_none;
     }
-    const int max_rows = STRIPE_PIXELS / w;
+    const int max_rows = KRUX_STRIPE_PIXELS / w;
     for (int y = 0; y < h; y += max_rows) {
         const int rows = MIN(max_rows, h - y);
         for (int row = 0; row < rows; row++) {

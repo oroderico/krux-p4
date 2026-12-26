@@ -66,6 +66,11 @@ class Touch:
             self.touch_driver = touch_control
             # pylint cannot tell which driver self.touch_driver holds per branch
             self.touch_driver.activate(irq_pin, res_pin)  # pylint: disable=E1121
+        elif irq_pin is None:
+            from krux.touchscreens.gt911_polled import touch_control
+
+            self.touch_driver = touch_control
+            self.touch_driver.activate()  # pylint: disable=E1120
         else:
             from krux.touchscreens.ft6x36 import touch_control
 

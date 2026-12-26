@@ -112,13 +112,17 @@ class PWM:
 
     def __init__(self, timer, freq, duty, pin, enable=True):
         # pylint: disable=unused-argument
+        from board import config
+
+        # Krux only uses it for the backlight, that some boards turn on with a low level
+        self._inverted = config["board_info"].get("BACKLIGHT_INVERTED", False)
         self._pwm = umachine.PWM(
             umachine.Pin(pin), freq=freq, duty_u16=self._to_u16(duty if enable else 0)
         )
 
-    @staticmethod
-    def _to_u16(duty):
-        return max(0, min(100, int(duty))) * 65535 // 100
+    def _to_u16(self, duty):
+        value = max(0, min(100, int(duty))) * 65535 // 100
+        return 65535 - value if self._inverted else value
 
     def duty(self, value):
         """Sets the duty cycle"""

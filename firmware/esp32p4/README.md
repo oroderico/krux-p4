@@ -10,6 +10,7 @@ shims with the interface of their MaixPy counterparts, and board definitions.
 | Board | Name | Status |
 |---|---|---|
 | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5 | `wave_35` | starts on hardware (chip v1.3): display, touch, buttons, camera and signing by QR code run; see the [roadmap](../../ROADMAP.md#confirmed-on-the-board) |
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 | `wave_43` | **not started on hardware yet**; display and touch are written, see [below](#the-43-inch-board) |
 
 ## Layout
 
@@ -38,6 +39,7 @@ the second, or put both in the folder named by `KRUX_P4_TOOLCHAIN`, as
 ```bash
 ./build.sh              # silicon v3.x
 ./build.sh --pre-rev3   # silicon v0.x and v1.x
+./build.sh wave_43      # another board, also with --pre-rev3 if needed
 ```
 
 Each chip revision only runs its own image. `esptool.py chip_id` shows which one
@@ -61,6 +63,7 @@ If the board is not found, hold BOOT while connecting the cable.
 # Once, and after each update: the scripts use the Python of the repository's .venv
 (cd ../.. && uv sync && uv run poe secp256k1-build)
 host/build.sh && host/test.sh
+host/build.sh wave_43 && BOARD=wave_43 host/test.sh
 ```
 
 This runs the real MicroPython version, Python code and native modules on a PC,
@@ -68,7 +71,8 @@ with a fake panel, touch controller, power chip, camera, flash and SD card. It c
 native cryptography against CPython, and then plays a user who sets the device
 up, loads a mnemonic and signs a PSBT, from the SD card and from QR codes. The
 signature has to be the one that embit computes. It also installs an update from the
-SD card, and tries many that have to be refused. Screenshots are saved to `build/host-out/`.
+SD card, and tries many that have to be refused. Screenshots are saved to `build/host-out/`,
+and to `build/host-out-<board>/` for other boards.
 
 It says nothing about timing, memory limits or wiring: those need the board.
 
@@ -78,10 +82,26 @@ On `wave_35`, from top to bottom: BOOT goes back an item, RESET restarts the
 board, PWR goes forward. Items are selected with the touch screen. Holding PWR
 for several seconds turns the board off.
 
+On `wave_43`, BOOT goes forward, and it is the only button that Krux reads.
+
 ## Touch
 
 If the screen registers touches by itself, raise **Settings > Hardware >
-Touchscreen > Touch Threshold** from 22 to 70.
+Touchscreen > Touch Threshold** from 22 to 70. This setting does nothing on `wave_43`.
+
+## The 4.3 inch board
+
+Its panel has 480x800 pixels. Krux draws on a screen of 320x533 and `modules/panel_dsi.c`
+shows it 1.5 times larger, so pages look as on the 3.5 inch board, with more room at the
+bottom. What is different:
+
+- The ESP32-P4 keeps the picture in its external memory. It is wiped before a restart.
+- The touch controller has no interrupt, so Krux asks it for touches as it waits.
+- There is no power chip. Krux cannot turn the board off, only restart it, and does not
+  show the battery yet.
+- Printers are refused until the pins of its header are checked.
+- The flash has 32 MB and Krux uses the first 16. The other half is not covered by the
+  flash map, nor by the tamper check flash hash.
 
 ## Camera
 
@@ -173,13 +193,14 @@ git diff upstream/develop...HEAD -- src
 | File in `src/` | Change | Why |
 |---|---|---|
 | `boot.py` | calls another updater (`shims/ota_update.py`) on boards with ESP32 firmware slots | the one of Krux writes to K210 boot addresses, where the ESP32-P4 has its bootloader |
-| `krux/kboard.py` | `is_wave_35`, `has_large_display` and `has_ota_slots` | describe the board to the rest of the code |
+| `krux/kboard.py` | `is_wave_35`, `is_wave_43`, `is_esp32p4`, `has_large_display` and `has_ota_slots` | describe the board to the rest of the code |
 | `krux/camera.py` | exposure and zoom of the OV5647 | Krux did not know this sensor |
-| `krux/input.py` | the lower button can be the one of the power chip | that is how this board is wired |
-| `krux/display.py`, `krux/pages/qr_capture.py`, `capture_entropy.py`, `fill_flash.py`, `tiny_seed.py` | the layout of the Maix Amigo also applies to this board | same 320x480 screen |
-| `krux/pages/settings_page.py` | brightness applies to this board | it has its own backlight pin |
+| `krux/input.py` | the lower button can be the one of the power chip, and a touch controller may have no interrupt pin | that is how these boards are wired |
+| `krux/touch.py`, `krux/touchscreens/gt911_polled.py` | a driver for a GT911 without an interrupt pin | the 4.3 inch board has it that way |
+| `krux/display.py`, `krux/pages/qr_capture.py`, `capture_entropy.py`, `fill_flash.py`, `tiny_seed.py` | the layout of the Maix Amigo also applies to these boards | same 320x480 screen, or taller |
+| `krux/pages/settings_page.py` | brightness applies to these boards | they have a backlight pin |
 
-Outside of `src/`, the simulator and the tests know the new board.
+Outside of `src/`, the simulator and the tests know the 3.5 inch board, and the tests also the 4.3 inch one.
 
 Everything else is below Krux, in this folder. Where MicroPython and the K210
 firmware disagree, it follows the K210:
@@ -222,12 +243,15 @@ firmware disagree, it follows the K210:
 Pin assignments, panel set-up and power management follow
 [Kern](https://github.com/odudex/Kern) (MIT) by odudex. The ST7796 register
 values come from Espressif's `esp_lcd_st7796`, and those of the OV5647 from its
-`esp_cam_sensor` (both Apache-2.0). The functions of `image` behave as those of
+`esp_cam_sensor` (both Apache-2.0). The ST7701 register values come from Waveshare's
+`esp32_p4_wifi6_touch_lcd_4_3` (Apache-2.0). The functions of `image` behave as those of
 [OpenMV](https://github.com/openmv/openmv)'s imlib (MIT), which MaixPy uses.
 
 [kkdao](https://github.com/kkdao/krux/tree/p4/port), who has another port of Krux to
 this chip, found and first fixed two faults of the K210's `qrcode` module, which
-`modules/krux_libs/mod_qrcode.c` avoids.
+`modules/krux_libs/mod_qrcode.c` avoids. That port had the 4.3 inch board before this
+one, and the ideas of drawing on a smaller screen shown 1.5 times larger, and of
+dropping the touch that caused a restart, are from there.
 
 The notices of the MIT projects are in [licenses/MIT.txt](licenses/MIT.txt), and the
 Apache-2.0 text is in [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt).

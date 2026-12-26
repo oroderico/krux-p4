@@ -24,6 +24,11 @@ def steps():
     user.shot("about-qr")
     user.tap(160, 200)
     yield
+    from krux.kboard import kboard
+
+    if not kboard.has_battery:
+        assert "Shutdown" not in user.text()
+        return
     user.choose("Shutdown")
     yield
     user.shot("shutdown")

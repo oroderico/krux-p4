@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# Everything the PC build checks. Needs a Python with embit, pycryptodome and OpenCV
+# Everything the PC build checks, on BOARD (default: wave_35). Needs a Python with embit, pycryptodome and OpenCV
 # (PYTHON=..., default: the repository's .venv) and a build from host/build.sh.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-out="$(dirname "$here")/build/host-out"
+export BOARD="${BOARD:-wave_35}"
+build="$(dirname "$here")/build"
+out="$build/host-out"
+[ "$BOARD" = wave_35 ] || out+="-$BOARD"
 python="${PYTHON:-$here/../../../.venv/bin/python}"
 mkdir -p "$out/reboot"
 "$python" "$here/../selftest/make_vectors.py" "$out"
 OUT="$out" "$python" "$here/make_psbt.py"
 truncate -s 0 "$out/sd.img"
 truncate -s 8M "$out/sd.img"
-OUT="$out" "$python" "$here/make_frames.py" "$(dirname "$here")/build/host-wave_35/micropython"
+OUT="$out" "$python" "$here/make_frames.py" "$build/host-$BOARD/micropython"
 export SD="$out/sd.img"
 "$here/run.sh" vectors first_boot sign_sd camera crash
 "$here/run.sh" scan entropy plates tools fill_flash printers
@@ -30,7 +33,10 @@ cp "$out/update_files/flash.bin" "$out/update_refused/"
 KEEP=1 "$here/run.sh" update_refused
 cp "$out/update_files/flash.bin" "$out/update_install/"
 KEEP=1 "$here/run.sh" update_install
-grep -q "POWER OFF" "$out/update_install.log"
+# Without a power chip, turning off is a restart
+ending="POWER OFF"
+[ -e "$here/../boards/$BOARD/py/pmu.py" ] || ending="RESET"
+tail -1 "$out/update_install.log" | grep -q "$ending"
 cp "$out/update_install/flash.bin" "$out/update_installed/"
 KEEP=1 "$here/run.sh" update_installed
 # The same, but the new firmware is reset before it is ready for the user
