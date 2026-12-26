@@ -2,9 +2,15 @@
 
 The poor man's Krux: only the essential features, on a small and cheap board.
 
-> **This is a proof of concept. It is not recommended for use.** Do not load a seed that
-> holds real bitcoin, now or later: testnet coins and throwaway seeds only. It is an
-> unofficial experiment, not a release of the Krux project.
+> **Unofficial and unaudited. A proof of concept, not recommended for use.** Testnet coins
+> and throwaway seeds only: do not load a seed that holds real bitcoin, now or later. For a
+> working device, use the [official Krux project](https://github.com/selfcustody/krux).
+>
+> **Use at your own risk.** This is an experiment, not a product. It has not been audited,
+> it comes with no warranty, and its authors are not responsible for lost funds.
+>
+> It is not a release of the Krux project, nor affiliated with it or endorsed by it. Please
+> report problems with it here, not to them.
 
 ## Why
 
@@ -69,6 +75,7 @@ Building needs the Xtensa compiler of ESP-IDF (`install.sh esp32s3`).
 
 ## Credits
 
+**All credit for Krux goes to its creators and contributors:**
 [Krux](https://github.com/selfcustody/krux) is nearly all of it. The wiring and the way to
 turn off come from the schematic of Waveshare and from
 [Blockstream Jade](https://github.com/Blockstream/Jade) (MIT), and part of the camera
