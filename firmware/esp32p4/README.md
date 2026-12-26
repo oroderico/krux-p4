@@ -10,7 +10,7 @@ shims with the interface of their MaixPy counterparts, and board definitions.
 | Board | Name | Status |
 |---|---|---|
 | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5 | `wave_35` | starts on hardware (chip v1.3): display, touch, buttons, camera and signing by QR code run; see the [roadmap](../../ROADMAP.md#confirmed-on-the-board) |
-| Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 | `wave_43` | starts on hardware (chip v1.3): display, touch, brightness, reading QR codes and reading the SD card work, see [below](#the-43-inch-board) |
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 | `wave_43` | starts on hardware (chip v1.3): display, touch, brightness, reading QR codes and the SD card work, see [below](#the-43-inch-board) |
 
 ## Layout
 
