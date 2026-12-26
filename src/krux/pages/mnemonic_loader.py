@@ -357,7 +357,8 @@ class MnemonicLoader(Page):
                             data.encode("shift-jis") if isinstance(data, str) else data
                         )
                     except:
-                        pass
+                        # Current MicroPython refuses both names
+                        data_bytes = data.encode()
 
                 # CompactSeedQR format
                 if len(data_bytes) in (16, 32):

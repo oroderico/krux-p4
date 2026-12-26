@@ -205,6 +205,7 @@ git diff upstream/develop...HEAD -- src
 | `krux/input.py` | the lower button can be the one of the power chip, and a touch controller may have no interrupt pin | that is how these boards are wired |
 | `krux/touch.py`, `krux/touchscreens/gt911_polled.py` | a driver for a GT911 without an interrupt pin | the 4.3 inch board has it that way |
 | `krux/display.py`, `krux/pages/qr_capture.py`, `capture_entropy.py`, `fill_flash.py`, `tiny_seed.py` | the layout of the Maix Amigo also applies to these boards | same 320x480 screen, or taller |
+| `krux/pages/mnemonic_loader.py` | a SeedQR is also read when `latin-1` is unknown | current MicroPython refuses it, the one of the K210 ignores the name |
 | `krux/pages/settings_page.py` | brightness applies to these boards | they have a backlight pin |
 
 Outside of `src/`, the simulator and the tests know the 3.5 inch board, and the tests also the 4.3 inch one.

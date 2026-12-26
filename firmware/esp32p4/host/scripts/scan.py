@@ -10,7 +10,7 @@ def steps():
     import umachine
 
     regs = umachine.camera.regs
-    hostsim.camera_load(FRAMES + "seed.rgb565")
+    hostsim.camera_load(FRAMES + "seedqr.rgb565")
     user.tap(160, 200)
     yield
     user.choose("I understand")
@@ -18,6 +18,14 @@ def steps():
     for label in ("Load Mnemonic", "QR Code"):
         user.choose(label)
         yield
+    user.shot("seedqr")
+    user.expect("abandon")
+    for label in ("Esc", "Yes"):
+        user.choose(label)
+        yield
+    hostsim.camera_load(FRAMES + "seed.rgb565")
+    user.choose("QR Code")
+    yield
     user.shot("words")
     assert regs[0x0100] == 0, "camera left on"
     user.expect("abandon")

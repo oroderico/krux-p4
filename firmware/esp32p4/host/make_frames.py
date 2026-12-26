@@ -26,7 +26,7 @@ from krux.qr import to_qr_codes, FORMAT_NONE, FORMAT_PMOFN, FORMAT_UR
 from uUR import UR, Types
 
 psbt = unhexlify(%r)
-codes = {"seed": [qrcode.encode("%s")], "compact": [qrcode.encode(bytes(16))],
+codes = {"seed": [qrcode.encode("%s")], "seedqr": [qrcode.encode("0000" * 11 + "0003")], "compact": [qrcode.encode(bytes(16))],
     "binary": [qrcode.encode(bytes(range(240, 256)))]}
 def parts(data, fmt, width):
     found, total = [], None
@@ -101,6 +101,7 @@ for name, found in codes.items():
     print(name, len(found), "x", found[0].shape[0], "modules")
 
 save("seed", [photo(codes["seed"][0])])
+save("seedqr", [photo(codes["seedqr"][0])])
 save("compact", [photo(codes["compact"][0], width=200)])
 save("binary", [photo(codes["binary"][0], width=200)])
 save("inverted", [photo(~np.pad(codes["seed"][0], 4))])
