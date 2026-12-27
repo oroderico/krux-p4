@@ -91,12 +91,17 @@ class Login(MnemonicLoader):
         submenu = Menu(
             self.ctx,
             kboard.unless_lite([(t("Via Camera"), self.new_key_from_snapshot)])
-            + [
-                (t("Via Words"), lambda: self.load_key_from_text(new=True)),
-                (t("Via D6"), self.new_key_from_dice),
-            ]
-            + kboard.unless_lite(
-                [(t("Via D20"), lambda: self.new_key_from_dice(True))]
+            + [(t("Via Words"), lambda: self.load_key_from_text(new=True))]
+            + (
+                [
+                    ("Via Coins", self.new_key_word_by_word),
+                    (t("Via D6"), lambda: self.new_key_word_by_word(True)),
+                ]
+                if kboard.is_lite
+                else [
+                    (t("Via D6"), self.new_key_from_dice),
+                    (t("Via D20"), lambda: self.new_key_from_dice(True)),
+                ]
             ),
         )
         index, status = submenu.run_loop()
@@ -108,8 +113,16 @@ class Login(MnemonicLoader):
         """Handler for both 'new mnemonic'>'via D6/D20' menu items. Default is D6"""
         from krux.pages.new_mnemonic.dice_rolls import DiceEntropy
 
-        dice_entropy = DiceEntropy(self.ctx, d_20)
-        captured_entropy = dice_entropy.new_key()
+        return self._new_key_from_entropy(DiceEntropy(self.ctx, d_20).new_key())
+
+    def new_key_word_by_word(self, is_d6=False):
+        """Handler for 'new mnemonic'>'via coins/D6' of Krux Lite"""
+        # pylint: disable=import-error,no-name-in-module
+        from krux.pages.new_mnemonic.word_by_word import WordByWord
+
+        return self._new_key_from_entropy(WordByWord(self.ctx, is_d6).new_key())
+
+    def _new_key_from_entropy(self, captured_entropy):
         if captured_entropy is not None:
             from embit.bip39 import mnemonic_from_bytes
 

@@ -46,10 +46,11 @@ A board asks for it with `"lite": True` in the `krux` part of its `board.py`, an
 It is amnesic: the seed is never stored, encrypted or not. Only the settings are kept in
 the flash.
 
-- **Has:** seed loaded from a QR code or typed, new seed from D6 rolls or chosen words,
-  passphrase, mainnet and testnet, Native Segwit and Taproot single-sig, extended public
-  key, address check, PSBT signing over QR codes with all the warnings of Krux, backup as
-  words or QR code, themes, brightness, screensaver and automatic shutdown.
+- **Has:** seed loaded from a QR code or typed, as words or word numbers, new seed from
+  coin flips, D6 rolls or chosen words, passphrase, mainnet and testnet, Native Segwit and
+  Taproot single-sig, extended public key, address check, PSBT signing over QR codes with
+  all the warnings of Krux, backup as words, word numbers or QR code, themes, brightness,
+  screensaver and automatic shutdown.
 - **Leaves out:** SD card, printers, metal plates and other seed formats, encryption,
   multisig and miniscript (whose transactions it refuses), wallet descriptors, BIP85,
   Mnemonic XOR, message signing, tools, tamper check, entropy from the camera, D20 and
@@ -57,6 +58,29 @@ the flash.
 
 The files here take the place of Krux's own ones of the same name. The menus are filtered
 by `kboard.is_lite`.
+
+## New seeds that can be checked by hand
+
+The coins and the D6 follow the rules of [Origo](https://github.com/oroderico/origo): each
+word comes straight from what was flipped or rolled, with no hash in between, and is shown
+before going on. The same flips and rolls give the same seed on both.
+
+The length is not asked first. Once there is enough for 12 words, it asks whether to finish
+or to go on to 24, and who goes on by mistake can still finish with the first 12.
+
+| Method | One word | 12 words | 24 words |
+|---|---|---|---|
+| Coin flips | 11 flips: heads 1, tails 0 | 128 flips | 256 flips |
+| D6 | 6 rolls from 1 to 4; **5 and 6 are rolled again** | 66 rolls + 7 flips | 138 rolls + 3 flips |
+
+Only the last word cannot be checked on paper, because part of it is the BIP39 checksum. The
+[worksheet of Origo](https://github.com/oroderico/origo/blob/main/docs/worksheet.pdf) has
+the table of all the words.
+
+- **The D6 is not the one of Krux.** Krux takes the SHA256 of the rolls, so the same rolls
+  give another seed there.
+- **Word numbers are decimal and count from 1 to 2048**, as in Krux and Origo. SeedQR counts
+  from 0 to 2047: mixing the two gives other words.
 
 ## Memory: the hard part
 
@@ -99,8 +123,12 @@ Screen, touch, turning off and reading a QR code with the camera work on the boa
 the crypto self test passes there (`./build.sh --selftest wave_s3_2`). A single-sig Native
 Segwit test transaction was signed on it over QR codes, with the same signature as embit
 makes on a PC, and a transaction with testnet coins that it signed was broadcast. One
-with 100 inputs, read from an animated QR code, was signed too. The battery has not been
-tried.
+with 100 inputs, read from an animated QR code, was signed too.
+
+The new seeds and the word numbers are tested too. The PC build, which runs the same Python
+code, makes seeds of 12 and 24 words from coins and from a D6, all the same as the verifier
+of Origo, and loads and shows word numbers (`BOARD=wave_s3_2 host/test.sh`). On the board, a
+seed of 12 words from a D6 came out the same as well. The battery has not been tried.
 
 The font is Terminus Bold 10x20 (OFL), written by `boards/wave_s3_2/make_font.py`: the
 8x16 of the other boards with a screen of this size is too small to read at 2 inches.
@@ -115,4 +143,5 @@ Building needs the Xtensa compiler of ESP-IDF (`install.sh esp32s3`).
 [Krux](https://github.com/selfcustody/krux) is nearly all of it. The wiring and the way to
 turn off come from the schematic of Waveshare and from
 [Blockstream Jade](https://github.com/Blockstream/Jade) (MIT), and part of the camera
-settings from the OpenMV driver in MaixPy (MIT).
+settings from the OpenMV driver in MaixPy (MIT). The rules of the new seeds come from
+[Origo](https://github.com/oroderico/origo).

@@ -7,6 +7,8 @@ GONE = (
     "Other Formats",
     "Via Camera",
     "Via D20",
+    "Word Numbers",
+    "Hexadecimal",
     "Encrypt",
     "Descriptor",
     "BIP85",
@@ -46,7 +48,7 @@ def steps():
     check("login", "Load Mnemonic", "New Mnemonic", "Settings", "About", "Shutdown")
     user.choose("New Mnemonic")
     yield
-    check("new", "Via Words", "Via D6")
+    check("new", "Via Words", "Via Coins", "Via D6")
     user.choose("< Back")
     yield
     user.choose("Settings")

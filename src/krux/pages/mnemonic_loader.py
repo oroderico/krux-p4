@@ -58,8 +58,10 @@ class MnemonicLoader(Page):
                 (t("QR Code"), self.load_key_from_qr_code),
                 (t("Words"), self.load_key_from_text),
             ]
-            + kboard.unless_lite(
-                [
+            + (
+                [(t("Numbers"), self.load_key_from_digits)]
+                if kboard.is_lite
+                else [
                     (t("From Storage"), self.load_mnemonic_from_storage),
                     (t("Other Formats"), self.load_other_formats),
                 ]
@@ -117,7 +119,13 @@ class MnemonicLoader(Page):
         """Handler for both 'new/load mnemonic'>[...]>'via words' menu items"""
         from krux.pages.mnemonic_editor import MnemonicEditor
 
-        if new:
+        if new and kboard.is_lite:
+            # pylint: disable=import-error,no-name-in-module
+            from krux.pages.new_mnemonic.seed_length import LENGTH_INFO
+
+            len_mnemonic = None  # asked after the word 11
+            title = t("Enter each word of your BIP39 mnemonic.") + "\n\n" + LENGTH_INFO
+        elif new:
             len_mnemonic = self.choose_len_mnemonic()
             if not len_mnemonic:
                 return MENU_CONTINUE
@@ -382,6 +390,30 @@ class MnemonicLoader(Page):
             return MENU_CONTINUE
         return self._load_key_from_words(words)
 
+    def _choose_lite_length(self, words):
+        """Krux Lite: returns the length of a new mnemonic that has 11 words, or None
+        to enter the last one again"""
+        # pylint: disable=import-error,no-name-in-module
+        from krux.pages.new_mnemonic.seed_length import choose_length
+
+        len_mnemonic = choose_length(self, "11 words are done.")
+        if not len_mnemonic:
+            words.pop()
+        return len_mnemonic
+
+    def _leave_lite_seed(self, words):
+        """Krux Lite: Esc on the way to 24 words. Returns the length to go on with, or
+        None to leave"""
+        # pylint: disable=import-error,no-name-in-module
+        from krux.pages.new_mnemonic.seed_length import leave_long_seed
+
+        answer = leave_long_seed(self)
+        if answer == ESC_KEY:
+            return None
+        if answer == 12:
+            del words[11:]
+        return answer or 24
+
     def _load_key_from_keypad(
         self,
         title,
@@ -396,7 +428,10 @@ class MnemonicLoader(Page):
         self.ctx.display.draw_hcentered_text(title)
         if self.prompt(t("Proceed?"), BOTTOM_PROMPT_LINE):
             while len(words) < 24:
-                if new:
+                if new and not len_mnemonic and len(words) == 11:
+                    len_mnemonic = self._choose_lite_length(words)
+                    continue
+                if new and len_mnemonic:
                     if len(words) == len_mnemonic - 1:
                         self.ctx.display.clear()
                         self.ctx.display.draw_centered_text(
@@ -413,6 +448,8 @@ class MnemonicLoader(Page):
                         if self.prompt(t("Done?"), self.ctx.display.height() // 2):
                             break
 
+                # Krux Lite can still finish with 12 words on the way to 24
+                can_shorten = new and kboard.is_lite and len_mnemonic == 24
                 word = ""
                 word_num = ""
                 while True:
@@ -420,7 +457,7 @@ class MnemonicLoader(Page):
                     valid_words = WORDLIST
 
                     # if new and last word, lead input to a valid mnemonic
-                    if new and len(words) == len_mnemonic - 1:
+                    if new and len_mnemonic and len(words) == len_mnemonic - 1:
                         finalwords = Key.get_final_word_candidates(words)
                         valid_words = finalwords
                         word = self.capture_from_keypad(
@@ -428,6 +465,7 @@ class MnemonicLoader(Page):
                             [charset],
                             lambda x: autocomplete_fn(x, finalwords),
                             lambda x: possible_keys_fn(x, finalwords),
+                            esc_prompt=not can_shorten,
                         )
                     else:
                         word = self.capture_from_keypad(
@@ -435,10 +473,14 @@ class MnemonicLoader(Page):
                             [charset],
                             autocomplete_fn,
                             possible_keys_fn,
+                            esc_prompt=not can_shorten,
                         )
 
                     if word == ESC_KEY:
-                        return MENU_CONTINUE
+                        len_mnemonic = can_shorten and self._leave_lite_seed(words)
+                        if not len_mnemonic:
+                            return MENU_CONTINUE
+                        break
 
                     # If 'new' and the last 'word' is blank,
                     # pick a random final word that is a valid checksum
@@ -456,6 +498,9 @@ class MnemonicLoader(Page):
 
                     if word != "":
                         break
+
+                if word == ESC_KEY:  # only leaves the loop above on Krux Lite
+                    continue
 
                 if word not in WORDLIST and word == "":
                     word = Key.pick_final_word(self.ctx.input.entropy, words)

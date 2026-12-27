@@ -27,8 +27,6 @@ def steps():
     user.choose("Via D6")
     yield
     user.shot("d6")
-    user.choose("24 words")
-    yield
     for _ in range(3):
         user.shot("dice")
         if "Proceed?" in user.text():
@@ -37,10 +35,25 @@ def steps():
             continue
         user.tap(120, 160)
         yield
+    # The pad without touching it: BOOT is the only button this board has
+    from krux.input import BUTTON_ENTER, BUTTON_PAGE
+    from krux.pages import ESC_KEY
+    from krux.pages.new_mnemonic.word_by_word import UNDO, WordByWord
+
+    page = WordByWord(ctx)
+    wait = ctx.input.wait_for_fastnav_button
+    for presses, entry in enumerate(("Heads", "Tails", ESC_KEY, UNDO, "Heads")):
+        page.cursor = 0
+        buttons = iter([BUTTON_PAGE] * presses + [BUTTON_ENTER])
+        ctx.input.wait_for_fastnav_button = lambda: next(buttons)
+        assert page._capture("Title", "", "", True) == entry
+    ctx.input.wait_for_fastnav_button = wait
     # Straight to a seed of 24 words, the longest ones there are
     words = ["abstract"] * 24
     page = Login(ctx)
-    page.display_mnemonic(" ".join(words), title="BIP39", suffix="Mnemonic", fingerprint="73c5da0a")
+    page.display_mnemonic(
+        " ".join(words), title="BIP39", suffix="Mnemonic", fingerprint="73c5da0a"
+    )
     user.shot("words24")
     from krux.pages.mnemonic_editor import MnemonicEditor
 

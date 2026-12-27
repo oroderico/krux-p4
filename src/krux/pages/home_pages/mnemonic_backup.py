@@ -42,9 +42,10 @@ class MnemonicsView(Page):
         submenu = Menu(
             self.ctx,
             [(t("QR Code"), self.qr_code_backup)]
-            + ([words] if kboard.is_lite else [])
-            + kboard.unless_lite(
-                [
+            + (
+                [words, (t("Numbers"), self.display_mnemonic_numbers)]
+                if kboard.is_lite
+                else [
                     (t("Encrypted"), self.encrypt_mnemonic_menu),
                     (t("Other Formats"), self.other_backup_formats),
                 ]
@@ -125,6 +126,15 @@ class MnemonicsView(Page):
         """Handler for the 'numbers' menu item"""
         from krux.pages.utils import Utils
         from krux.pages import BASE_DEC_SUFFIX, BASE_HEX_SUFFIX, BASE_OCT_SUFFIX
+
+        if kboard.is_lite:
+            return self.show_mnemonic(
+                self.ctx.wallet.key.mnemonic,
+                BASE_DEC_SUFFIX,
+                Utils.get_mnemonic_numbers(
+                    self.ctx.wallet.key.mnemonic, Utils.BASE_DEC
+                ),
+            )
 
         submenu = Menu(
             self.ctx,

@@ -58,6 +58,7 @@ LITE_EXCLUDED = (
     "krux/pages/home_pages/mnemonic_xor.py",
     "krux/pages/home_pages/sign_message_ui.py",
     "krux/pages/home_pages/wallet_descriptor.py",
+    "krux/pages/new_mnemonic/dice_rolls.py",
     "krux/pages/print_page.py",
     "krux/pages/stack_1248.py",
     "krux/pages/tc_code_verification.py",
