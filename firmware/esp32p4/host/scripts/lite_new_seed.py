@@ -35,6 +35,12 @@ FACE = {"1": "Heads", "0": "Tails"}
 PLAYED = (0,)  # the others are played by lite_new_seed_d6 and lite_new_seed_24
 
 
+def expect_pad(title, entered):
+    """What there is above the keys: the word, and its entries and the ones missing"""
+    lines = user.text().split("\n")
+    assert title in lines and entered in lines, (title, entered, lines)
+
+
 def enter(run, number):
     from embit.wordlists.bip39 import WORDLIST
 
@@ -87,8 +93,12 @@ def enter(run, number):
                 break
         else:
             size = per_word if word_number < full else len(loose)
-            what = "roll" if is_d6 and word_number < full else "flip"
-            user.expect("%s %d/%d" % (what, i - word_number * per_word + 1, size))
+            title = "Word %d/%d" % (word_number + 1, full)
+            shown = (entries + loose)[word_number * per_word : i]
+            expect_pad(
+                "Last word" if word_number == full else title,
+                shown + "_" * (size - len(shown)),
+            )
             if i == per_word + 3 and not undone:
                 # Undone into the word before, whose last entry is then asked again
                 for _ in range(4):
@@ -139,17 +149,19 @@ def enter(run, number):
 
 def change_length(is_d6):
     """Goes on to 24 words by mistake, and comes back in both ways there are"""
-    what, size = ("roll", 6) if is_d6 else ("flip", 11)
+    size = 6 if is_d6 else 11
+    two = "44" if is_d6 else "11"
     last = RUNS[1][2][65] if is_d6 else FACE[RUNS[0][2][120]]
     user.expect("7 flips make word 12")
     user.choose("Continue to 24 words")
     yield
-    user.expect("Word 12/23, %s 1/%d" % (what, size))
+    expect_pad("Word 12/23", "_" * size)
     user.choose("<")
     yield
     user.choose("< Back")  # Undoes the last entry
     yield
-    user.expect("Word 11/11, %s %d/%d" % (what, size, size))
+    before = RUNS[1][2][60:65] if is_d6 else RUNS[0][2][110:120]
+    expect_pad("Word 11/11", before + "_")
     user.choose(last)
     yield
     user.choose("Yes")
@@ -164,19 +176,19 @@ def change_length(is_d6):
     user.shot("leave")
     user.choose("< Back")
     yield
-    user.expect("%s 3/%d" % (what, size))
+    expect_pad("Word 12/23", two + "_" * (size - 2))
     user.choose("Esc")
     yield
     user.choose("Discard this seed")
     yield
     user.choose("No")
     yield
-    user.expect("%s 3/%d" % (what, size))
+    expect_pad("Word 12/23", two + "_" * (size - 2))
     user.choose("Esc")
     yield
     user.choose("Finish with 12 words")
     yield
-    user.expect("Last word, flip 1/7")
+    expect_pad("Last word", "_" * 7)
     user.choose("<")
     yield
     user.expect("Calculate word 12")

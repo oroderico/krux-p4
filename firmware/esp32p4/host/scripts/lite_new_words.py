@@ -25,6 +25,12 @@ def type_word(word):
     yield
 
 
+def expect_pad(title, entered):
+    """What there is above the keys: the word, and its entries and the ones missing"""
+    lines = user.text().split("\n")
+    assert title in lines and entered in lines, (title, entered, lines)
+
+
 def flip(bits):
     for bit in bits:
         user.choose("Heads" if bit == "1" else "Tails")
@@ -73,7 +79,7 @@ def make_12():
     yield
     user.choose("Finish with 12 words")
     yield
-    user.expect("Last word, flip 1/7")
+    expect_pad("Last word", "_______")
     user.choose("<")
     yield
     user.choose("Calculate word 12")
@@ -81,12 +87,12 @@ def make_12():
     yield from flip("110")
     user.choose("<")
     yield
-    user.expect("Last word, flip 3/7")
+    expect_pad("Last word", "11_____")
     user.choose("Esc")
     yield
     user.choose("No")
     yield
-    user.expect("Last word, flip 3/7")
+    expect_pad("Last word", "11_____")
     user.shot("flips")
     yield from flip("00000")
     user.expect(LAST_OTHER)
@@ -109,7 +115,7 @@ def make_24():
     yield
     for word in MORE:
         yield from type_word(word)
-    user.expect("Last word, flip 1/3")
+    expect_pad("Last word", "___")
     user.choose("<")  # The word 23 again
     yield
     user.expect("Word 23")
@@ -119,7 +125,7 @@ def make_24():
     yield
     user.choose("< Back")
     yield
-    user.expect("Last word, flip 3/3")
+    expect_pad("Last word", "10_")
     yield from flip("1")
     user.expect(LAST_24)
     user.choose("Yes")

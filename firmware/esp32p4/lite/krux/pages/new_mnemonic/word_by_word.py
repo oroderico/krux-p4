@@ -53,6 +53,9 @@ COIN_BITS = {"Heads": "1", "Tails": "0"}
 # rolled again.
 D6_BITS = {"1": "00", "2": "01", "3": "10", "4": "11"}
 
+LAST_WORD = "Last word"
+CHECKSUM_NOTE = "+ checksum"
+
 UNDO = ""
 PAD_TOP = DEFAULT_PADDING + 3 * FONT_HEIGHT
 BAR_HEIGHT = 5 * FONT_HEIGHT // 2
@@ -148,10 +151,13 @@ class WordByWord(Page):
 
         display.clear()
         display.draw_hcentered_text(title, color=theme.highlight_color)
-        display.draw_hcentered_text(entered, DEFAULT_PADDING + FONT_HEIGHT)
-        display.draw_hcentered_text(
-            note, DEFAULT_PADDING + 2 * FONT_HEIGHT, theme.disabled_color
-        )
+        if note:
+            display.draw_hcentered_text(entered, DEFAULT_PADDING + FONT_HEIGHT)
+            display.draw_hcentered_text(
+                note, DEFAULT_PADDING + 2 * FONT_HEIGHT, theme.disabled_color
+            )
+        else:
+            display.draw_hcentered_text(entered, DEFAULT_PADDING + 3 * FONT_HEIGHT // 2)
         self.ctx.input.touch.set_regions(x_map, y_map)
         try:
             while True:
@@ -178,20 +184,10 @@ class WordByWord(Page):
         is_last = index == self.full_words
         size = self.last_flips if is_last else self.per_word
         done = count - index * self.per_word
-        word = "Word %d/%d" % (index + 1, self.full_words)
-        if is_last:
-            word = "Last word"
-        if coins:
-            total = 256 if self.num_words == 24 else 128
-            note = "%d/%d bits" % (index * WORD_BITS + done, total)
-        else:
-            note = "5 or 6: roll again"
-        return self._capture(
-            "%s, %s %d/%d" % (word, "flip" if coins else "roll", done + 1, size),
-            self._show(index) + "_" * (size - done),
-            note,
-            coins,
-        )
+        title = LAST_WORD if is_last else "Word %d/%d" % (index + 1, self.full_words)
+        entered = self._show(index) + "_" * (size - done)
+        note = CHECKSUM_NOTE if is_last else "" if coins else "5 or 6: roll again"
+        return self._capture(title, entered, note, coins)
 
     def _confirm_word(self, index):
         number = int(self._bits(index), 2)
@@ -253,9 +249,9 @@ class WordByWord(Page):
         flips = ""
         while len(flips) < self.last_flips:
             entry = self._capture(
-                "Last word, flip %d/%d" % (len(flips) + 1, self.last_flips),
+                LAST_WORD,
                 flips + "_" * (self.last_flips - len(flips)),
-                "+ checksum",
+                CHECKSUM_NOTE,
                 True,
             )
             if entry == ESC_KEY:
