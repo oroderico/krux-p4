@@ -1,3 +1,5 @@
+> **This branch is Krux Lite**, for the Waveshare ESP32-S3-Touch-LCD-2. Read [its README](firmware/esp32p4/lite/README.md) first. What follows is about the ESP32-P4 port it is built on.
+
 # Krux on ESP32-P4 (experimental port)
 
 > **Unofficial and unaudited. Testnet and throwaway mnemonics only.** For a working device, use the [official Krux project](https://github.com/selfcustody/krux).
