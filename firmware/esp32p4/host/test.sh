@@ -15,7 +15,7 @@ OUT="$out" "$python" "$here/make_psbt.py"
 if [ "$BOARD" = wave_s3_2 ]; then # Krux Lite: no SD card, nothing encrypted
     OUT="$out" "$python" "$here/make_frames.py" "$build/host-$BOARD/micropython"
     "$here/run.sh" vectors lite_menus lite_sign lite_camera lite_layout held crash
-    "$here/run.sh" lite_new_seed lite_new_seed_d6 lite_new_seed_24 lite_numbers lite_new_words
+    "$here/run.sh" lite_new_seed lite_new_seed_d6 lite_new_seed_24 lite_numbers lite_new_words lite_new_words_24
     tail -1 "$out/lite_sign.log" | grep -q "POWER OFF"
     exit 0
 fi

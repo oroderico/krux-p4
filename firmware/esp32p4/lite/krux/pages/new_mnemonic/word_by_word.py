@@ -36,9 +36,11 @@ from krux.input import (
     FAST_BACKWARD,
     FAST_FORWARD,
 )
+from krux.key import Key
 from krux.krux_settings import t
 from krux.pages import ESC_KEY, Page
 from krux.pages.new_mnemonic.seed_length import (
+    COIN_INFO,
     LENGTH_INFO,
     choose_length,
     leave_long_seed,
@@ -64,9 +66,8 @@ class WordByWord(Page):
         self.is_d6 = is_d6
         self.per_word = 6 if is_d6 else WORD_BITS
         self.entries = []
-        self.num_words = None  # until there is enough for 12
-        # With a D6, the last word of the 12 already takes coins
-        self.ask_at = 11 * self.per_word if is_d6 else 128
+        self.num_words = None  # until there are 11 of them
+        self.ask_at = 11 * self.per_word
         self.cursor = 0
 
     @property
@@ -177,12 +178,9 @@ class WordByWord(Page):
         is_last = index == self.full_words
         size = self.last_flips if is_last else self.per_word
         done = count - index * self.per_word
-        if not is_last:
-            word = "Word %d/%d" % (index + 1, self.full_words)
-        elif self.num_words:
+        word = "Word %d/%d" % (index + 1, self.full_words)
+        if is_last:
             word = "Last word"
-        else:  # The last one of 12, or one more of 24
-            word = "Word 12"
         if coins:
             total = 256 if self.num_words == 24 else 128
             note = "%d/%d bits" % (index * WORD_BITS + done, total)
@@ -231,19 +229,6 @@ class WordByWord(Page):
                 self.ctx.input.wait_for_button()
         return self.prompt("Same as on paper?", BOTTOM_PROMPT_LINE)
 
-    def _choose_length(self):
-        """Asks for the length once there is enough for 12 words"""
-        self.num_words = choose_length(
-            self,
-            (
-                "11 words are done. 7 coin flips finish 12 words."
-                if self.is_d6
-                else "128 flips are done: enough for 12 words."
-            ),
-        )
-        if not self.num_words:
-            self.entries.pop()
-
     def _undo(self):
         if self.num_words and len(self.entries) == self.ask_at:
             self.num_words = None  # Asks for the length again
@@ -260,11 +245,37 @@ class WordByWord(Page):
             return answer == ESC_KEY
         return self.esc_prompt() == ESC_KEY
 
+    def last_word(self, words):
+        """Asks for the flips that choose, among the valid ones, the last word of 11 or 23
+        others. Returns it, UNDO to go back to them, ESC_KEY to leave, or 12 to finish with
+        the first ones"""
+        self.num_words = len(words) + 1
+        flips = ""
+        while len(flips) < self.last_flips:
+            entry = self._capture(
+                "Last word, flip %d/%d" % (len(flips) + 1, self.last_flips),
+                flips + "_" * (self.last_flips - len(flips)),
+                "+ checksum",
+                True,
+            )
+            if entry == ESC_KEY:
+                is_long = self.num_words == 24
+                answer = leave_long_seed(self) if is_long else self.esc_prompt()
+                if answer:
+                    return answer
+            elif entry != UNDO:
+                flips += COIN_BITS[entry]
+            elif flips:
+                flips = flips[:-1]
+            else:
+                return UNDO
+        return Key.get_final_word_candidates(words)[int(flips, 2)]
+
     def new_key(self):
         """Returns the 16 or 32 bytes of a new mnemonic, or None if the user leaves"""
         if self.is_d6:
             text = "Roll a D6 6 times for each word. Only 1 to 4 count: roll 5 and 6 again."
-            text += "\n\nThe last word takes a coin."
+            text += "\n\n" + COIN_INFO
         else:
             text = "Flip a coin 11 times for each word.\n\nHeads is 1 and tails is 0."
         self.ctx.display.clear()
@@ -275,15 +286,15 @@ class WordByWord(Page):
         while True:
             count = len(self.entries)
             if count == self.ask_at and not self.num_words:
-                self._choose_length()
+                self.num_words = choose_length(self)
+                if not self.num_words:
+                    self.entries.pop()
                 continue
             if count == self.needed:
                 if self._review():
                     return self._entropy()
                 # The last flip again, and "<" from there to the others
                 self.entries.pop()
-                if count == self.ask_at:
-                    self.num_words = None
                 continue
             entry = self._next_entry()
             if entry == ESC_KEY:

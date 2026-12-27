@@ -20,12 +20,13 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-"""Krux Lite asks if the seed has 12 or 24 words only when 12 of them can be finished"""
+"""Krux Lite asks if a new seed has 12 or 24 words only after the word 11"""
 
 from krux.display import DEFAULT_PADDING, FONT_HEIGHT
 from krux.pages import ESC_KEY, Menu
 
 LENGTH_INFO = "You can stop at 12 words or go on to 24."
+COIN_INFO = "The last word takes a coin."
 
 
 def _menu(page, header, items):
@@ -39,12 +40,12 @@ def _menu(page, header, items):
     return status
 
 
-def choose_length(page, header):
+def choose_length(page):
     """Returns 12 or 24, or None to go back to what was entered last"""
     return _menu(
         page,
-        header,
-        [("Finish with 12 words", lambda: 12), ("Continue to 24 words", lambda: 24)],
+        "11 words are done.\n7 flips make word 12.",
+        [("Calculate word 12", lambda: 12), ("Continue to 24 words", lambda: 24)],
     )
 
 

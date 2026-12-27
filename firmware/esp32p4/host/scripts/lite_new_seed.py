@@ -43,7 +43,7 @@ def enter(run, number):
     full = len(words) - 1  # words made only of flips or rolls
     is_d6 = menu == "Via D6"
     per_word = 6 if is_d6 else 11
-    ask_at = 66 if is_d6 else 128
+    ask_at = 66 if is_d6 else 121
     mistakes = number < 2
     keys = list(entries if is_d6 else [FACE[e] for e in entries])
     keys += [FACE[e] for e in loose]
@@ -74,7 +74,7 @@ def enter(run, number):
                 user.shot("length")
                 yield from change_length(is_d6)
             if len(words) == 12:
-                user.choose("Finish with 12 words")
+                user.choose("Calculate word 12")
             else:
                 user.choose("Continue to 24 words")
             yield
@@ -83,9 +83,6 @@ def enter(run, number):
         if not mistakes:
             # Straight to where something is asked
             i += per_word - i % per_word
-            if i > ask_at and not asked:
-                i = ask_at
-                continue
             if word_number == full:
                 break
         else:
@@ -142,55 +139,47 @@ def enter(run, number):
 
 def change_length(is_d6):
     """Goes on to 24 words by mistake, and comes back in both ways there are"""
-    first = "Word 12/23, " + ("roll 1/6" if is_d6 else "flip 8/11")
-    extra = ("4", "4") if is_d6 else ("Heads", "Heads")
+    what, size = ("roll", 6) if is_d6 else ("flip", 11)
+    last = RUNS[1][2][65] if is_d6 else FACE[RUNS[0][2][120]]
+    user.expect("7 flips make word 12")
     user.choose("Continue to 24 words")
     yield
-    user.expect(first)
+    user.expect("Word 12/23, %s 1/%d" % (what, size))
     user.choose("<")
     yield
-    user.expect("Continue to 24 words")
     user.choose("< Back")  # Undoes the last entry
     yield
-    user.expect("roll 6/6" if is_d6 else "flip 7/7")
-    user.choose(RUNS[1][2][65] if is_d6 else FACE[RUNS[0][3][6]])
+    user.expect("Word 11/11, %s %d/%d" % (what, size, size))
+    user.choose(last)
     yield
-    if is_d6:
-        user.choose("Yes")
-        yield
+    user.choose("Yes")
+    yield
     user.choose("Continue to 24 words")
     yield
-    for key in extra:
-        user.choose(key)
+    for _ in range(2):
+        user.choose("4" if is_d6 else "Heads")
         yield
     user.choose("Esc")
     yield
     user.shot("leave")
     user.choose("< Back")
     yield
-    user.expect("roll 3/6" if is_d6 else "flip 10/11")
+    user.expect("%s 3/%d" % (what, size))
     user.choose("Esc")
     yield
     user.choose("Discard this seed")
     yield
     user.choose("No")
     yield
-    user.expect("roll 3/6" if is_d6 else "flip 10/11")
+    user.expect("%s 3/%d" % (what, size))
     user.choose("Esc")
     yield
     user.choose("Finish with 12 words")
     yield
-    if is_d6:
-        user.expect("Last word, flip 1/7")
-        user.choose("<")
-    else:
-        user.expect("Same as on paper?")
-        user.choose("No")
-        yield
-        user.expect("flip 7/7")
-        user.choose(FACE[RUNS[0][3][6]])
+    user.expect("Last word, flip 1/7")
+    user.choose("<")
     yield
-    user.expect("Finish with 12 words")
+    user.expect("Calculate word 12")
 
 
 def steps():

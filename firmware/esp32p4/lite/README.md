@@ -56,8 +56,8 @@ the flash.
   Mnemonic XOR, message signing, tools, tamper check, entropy from the camera, D20 and
   the other languages.
 
-The files here take the place of Krux's own ones of the same name. The menus are filtered
-by `kboard.is_lite`.
+The files here take the place of Krux's own ones of the same name, except for the two of
+`new_mnemonic/`, which only Krux Lite has. The menus are filtered by `kboard.is_lite`.
 
 ## New seeds that can be checked by hand
 
@@ -65,17 +65,21 @@ The coins and the D6 follow the rules of [Origo](https://github.com/oroderico/or
 word comes straight from what was flipped or rolled, with no hash in between, and is shown
 before going on. The same flips and rolls give the same seed on both.
 
-The length is not asked first. Once there is enough for 12 words, it asks whether to finish
-or to go on to 24, and who goes on by mistake can still finish with the first 12.
+The length is not asked first. After the word 11, it asks whether to calculate the word 12
+or to go on to 24, and who goes on by mistake can still finish with 12.
+
+Seeds from chosen words end the same way: 7 flips make the word 12, or 3 flips the word 24.
+The device picks nothing by itself.
 
 | Method | One word | 12 words | 24 words |
 |---|---|---|---|
 | Coin flips | 11 flips: heads 1, tails 0 | 128 flips | 256 flips |
 | D6 | 6 rolls from 1 to 4; **5 and 6 are rolled again** | 66 rolls + 7 flips | 138 rolls + 3 flips |
 
-Only the last word cannot be checked on paper, because part of it is the BIP39 checksum. The
-[worksheet of Origo](https://github.com/oroderico/origo/blob/main/docs/worksheet.pdf) has
-the table of all the words.
+The flips of the last word can be compared with the paper, but not the word itself, because
+part of it is the BIP39 checksum. The [worksheet of
+Origo](https://github.com/oroderico/origo/blob/main/docs/worksheet.pdf) has the table of all
+the words.
 
 - **The D6 is not the one of Krux.** Krux takes the SHA256 of the rolls, so the same rolls
   give another seed there.
@@ -126,9 +130,10 @@ makes on a PC, and a transaction with testnet coins that it signed was broadcast
 with 100 inputs, read from an animated QR code, was signed too.
 
 The new seeds and the word numbers are tested too. The PC build, which runs the same Python
-code, makes seeds of 12 and 24 words from coins and from a D6, all the same as the verifier
-of Origo, and loads and shows word numbers (`BOARD=wave_s3_2 host/test.sh`). On the board, a
-seed of 12 words from a D6 came out the same as well. The battery has not been tried.
+code, makes seeds of 12 and 24 words from coins, from a D6 and from chosen words, all the
+same as the verifier of Origo, and loads and shows word numbers (`BOARD=wave_s3_2
+host/test.sh`). On the board, seeds of 12 words from a D6 and from chosen words came out the
+same as well. The battery has not been tried.
 
 The font is Terminus Bold 10x20 (OFL), written by `boards/wave_s3_2/make_font.py`: the
 8x16 of the other boards with a screen of this size is too small to read at 2 inches.
