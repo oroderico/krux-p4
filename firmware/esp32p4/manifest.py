@@ -79,6 +79,8 @@ freeze_tree("vendor/embit/src", "embit", EMBIT_EXCLUDED)
 freeze_tree("src", "krux", LITE_EXCLUDED if options.lite else ())
 if options.lite:
     freeze_tree("firmware/esp32p4/lite", "krux")
+    # Written by build_stamp of frozen_stamp.sh
+    module("lite_build.py", base_path=KRUX_ROOT + "/firmware/esp32p4/build/lite")
 if options.selftest:
     for name in ("boot.py", "selftest.py"):
         module(name, base_path=KRUX_ROOT + "/firmware/esp32p4/selftest")

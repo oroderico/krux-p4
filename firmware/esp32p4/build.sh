@@ -61,6 +61,9 @@ fi
 build="$here/build/$name"
 # Derived from boards/sdkconfig.*, whose changes ESP-IDF ignores when it exists
 rm -f "$build/sdkconfig"
+. "$here/frozen_stamp.sh"
+frozen_stamp "$here" "$build"
+build_stamp "$here"
 idf.py -C "$here" -B "$build" "${args[@]}" build
 
 # One image with everything, to be written at 0x0

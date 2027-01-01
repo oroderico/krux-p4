@@ -428,15 +428,24 @@ class Login(MnemonicLoader):
         del sys.modules["krux.pages"].disclaimer
 
         title = "selfcustody.github.io/krux"
-        name = "Krux Lite" if kboard.is_lite else title  # There is less room
         msg = (
-            name
+            title
             + "\n"
             + t("Hardware")
             + ": %s\n" % board.config["type"]
             + t("Version")
             + ": %s" % VERSION
         )
+        if kboard.is_lite:
+            from lite_build import BUILD  # pylint: disable=import-error
+
+            # Not a release of Krux, so it does not lead there
+            title = "https://github.com/oroderico/krux-p4/tree/lite-s3"
+            msg = "Krux Lite, unofficial\n%s: %s\nBuild: %s" % (
+                t("Version"),
+                VERSION,
+                BUILD,
+            )
         offset_x = 0
         width = 0
         if kboard.is_cube:

@@ -5,7 +5,6 @@ FRAMES = os.getenv("KRUX_OUT") + "/../"
 
 
 def steps():
-    import hostsim
     from krux.context import ctx
     from krux.pages.login import Login
 
@@ -20,6 +19,10 @@ def steps():
     user.tap(120, 160)
     yield
     user.shot("about")
+    from lite_build import BUILD
+
+    user.expect("unofficial")
+    user.expect("Build: " + BUILD)
     user.tap(120, 160)
     yield
     user.choose("New Mnemonic")
