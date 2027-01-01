@@ -22,6 +22,14 @@ def steps():
     yield
     user.shot("info")
     user.expect("73c5da0a")
+    user.expect("Testnet")  # by default. The transaction is of the other one
+    for label in ("Customize", "Network", "Mainnet"):
+        user.choose(label)
+        yield
+    user.expect("Mainnet")
+    user.choose("< Back")
+    yield
+    user.expect("m/84h/0h/0h")
     user.choose("Passphrase")
     yield
     user.shot("passphrase")
@@ -68,6 +76,8 @@ def steps():
     user.shot("wallet")
     user.choose("Customize")
     yield
+    user.shot("customize-asks")
+    assert "Descriptor" not in user.text()
     user.choose("Yes")
     yield
     user.shot("customize")

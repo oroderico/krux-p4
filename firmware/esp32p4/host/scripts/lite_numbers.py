@@ -39,7 +39,7 @@ def steps():
         # First the numbers, and then the words
         for word in WORDS:
             number = str(WORDLIST.index(word) + 1)
-            user.expect(number if "DEC" in user.text() else word)
+            user.expect(number if "Numbers:" in user.text() else word)
         (
             user.choose("Go")
             if "Go" in user.text()

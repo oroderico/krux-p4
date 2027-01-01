@@ -120,8 +120,12 @@ class Home(Page):
         """Handler for the 'Customize' Wallet menu item"""
         self.ctx.display.clear()
         self.ctx.display.draw_centered_text(
-            t(
-                "Customizing your wallet will generate a new Key and unload the Descriptor."
+            (
+                "Customizing your wallet will generate a new Key."  # has no Descriptor
+                if kboard.is_lite
+                else t(
+                    "Customizing your wallet will generate a new Key and unload the Descriptor."
+                )
             )
             + " "
             + t("Mnemonic and passphrase will be kept.")

@@ -33,7 +33,7 @@ from krux.pages import (
     BASE_HEX_SUFFIX,
     BASE_OCT_SUFFIX,
 )
-from krux.display import BOTTOM_PROMPT_LINE
+from krux.display import BOTTOM_LINE, BOTTOM_PROMPT_LINE, FONT_HEIGHT
 from krux.qr import FORMAT_UR
 from krux.key import Key
 from krux.krux_settings import t
@@ -565,6 +565,19 @@ class MnemonicLoader(Page):
             DIGITS_OCT: BASE_OCT_SUFFIX,
         }
         numbers_str = Utils.get_mnemonic_numbers(mnemonic, charset_type[charset])
+        if kboard.is_lite:
+            # The list and the question do not fit together with the larger font. The
+            # fingerprint is on the next page
+            self.display_mnemonic(
+                mnemonic,
+                title="Numbers:",
+                suffix="proceed?",
+                display_mnemonic=numbers_str,
+            )
+            if not self.prompt("", BOTTOM_LINE - 2 * FONT_HEIGHT):
+                return MENU_CONTINUE
+            self.ctx.display.clear()
+            return None
         self.display_mnemonic(
             mnemonic,
             suffix=suffix_dict[charset],

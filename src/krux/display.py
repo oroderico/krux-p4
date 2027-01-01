@@ -596,6 +596,8 @@ class Display:
             and not kboard.has_large_display
             and not kboard.is_m5stickv
         ):
+            if kboard.is_lite:
+                region_w = BOTTOM_LINE  # its font is taller than the free line
             region_w -= extra_bottom_lines * FONT_HEIGHT
 
         # Pass precomputed values as tuples
