@@ -7,7 +7,6 @@ FRAMES = os.getenv("KRUX_OUT") + "/../"
 
 def steps():
     import hostsim
-    import lcd
     import sensor
     import umachine
     from krux.camera import ZOOMED_MODE

@@ -1,5 +1,4 @@
 # Krux stops with an error, with a mnemonic loaded and the screen in landscape
-import os
 import sys
 
 SECRET = "abandon"

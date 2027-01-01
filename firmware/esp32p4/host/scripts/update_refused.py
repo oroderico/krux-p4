@@ -3,7 +3,6 @@ import os
 
 FILES = os.getenv("KRUX_OUT") + "/../update_files/"
 PATH = "/sd/firmware.bin"
-CARD = os.getenv("KRUX_SD")
 
 
 def copy(source, target):

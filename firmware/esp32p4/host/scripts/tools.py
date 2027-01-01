@@ -1,6 +1,5 @@
 # Flash map, tamper check flash hash, QR code saved as an image, and Krux's own
 # test suite
-import os
 
 
 def steps():

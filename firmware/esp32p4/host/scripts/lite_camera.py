@@ -1,6 +1,5 @@
 # The OV5640 of the 2 inch board: geometry, QR codes, modes, and off when not in use
 import os
-import time
 
 FRAMES = os.getenv("KRUX_OUT") + "/../"
 
