@@ -13,15 +13,17 @@ for shim in (
     "fpioa_manager.py",
     "crash.py",
     "k210_deflate.py",
-    "ota_update.py",
     "machine.py",
     "ov5640.py",
-    "ov5647.py",
     "sensor.py",
 ):
     module(shim, base_path=KRUX_ROOT + "/firmware/esp32p4/shims")
 
-module("signer.py", base_path=KRUX_ROOT + "/firmware/esp32p4")
+if not options.lite:
+    # Updates from the SD card, and the camera of the ESP32-P4 boards
+    for shim in ("ota_update.py", "ov5647.py"):
+        module(shim, base_path=KRUX_ROOT + "/firmware/esp32p4/shims")
+    module("signer.py", base_path=KRUX_ROOT + "/firmware/esp32p4")
 include("$(BOARD_DIR)/manifest.py")
 
 # Same parts of embit that the K210 build removes (see the Dockerfile)
@@ -61,6 +63,10 @@ LITE_EXCLUDED = (
     "krux/pages/tc_code_verification.py",
     "krux/pages/tiny_seed.py",
     "krux/pages/tools.py",
+    # Its board has another touch controller, the CST816
+    "krux/touchscreens/ft6x36.py",
+    "krux/touchscreens/gt911",
+    "embit/bip85.py",
 )
 
 
@@ -75,8 +81,9 @@ def freeze_tree(base, package_name, excluded=()):
                 module(path, base_path=KRUX_ROOT + "/" + base)
 
 
-freeze_tree("vendor/embit/src", "embit", EMBIT_EXCLUDED)
-freeze_tree("src", "krux", LITE_EXCLUDED if options.lite else ())
+lite_excluded = LITE_EXCLUDED if options.lite else ()
+freeze_tree("vendor/embit/src", "embit", EMBIT_EXCLUDED + lite_excluded)
+freeze_tree("src", "krux", lite_excluded)
 if options.lite:
     freeze_tree("firmware/esp32p4/lite", "krux")
     # Written by build_stamp of frozen_stamp.sh
