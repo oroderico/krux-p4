@@ -175,6 +175,13 @@ def run(display, vectors):
         from krux import kef
 
         vectors = vectors + [["kef", v] for v in kef.VERSIONS if kef.VERSIONS[v]]
+    except ImportError:  # a build with no encryption
+        checks = [c for c in checks if c[1] != "kef"]
+    try:
+        # These checks live in the Test Suite page, left out of Krux Lite (its board
+        # self test image still has them). kef can be present without it.
+        from krux.pages import device_tests  # pylint: disable=unused-import
+
         for name in (
             "multi_layer_decrypt",
             "hw_acc_hashing",
@@ -183,8 +190,8 @@ def run(display, vectors):
             "schnorr_signatures",
         ):
             vectors.append(["krux", name])
-    except ImportError:  # Krux Lite, on the PC: its self test image has them
-        checks = [c for c in CHECKS if c[1] not in ("kef", "krux")]
+    except ImportError:
+        checks = [c for c in checks if c[1] != "krux"]
     display.clear()
     display.draw_hcentered_text("Crypto self test", FONT_HEIGHT)
     y = 3 * FONT_HEIGHT

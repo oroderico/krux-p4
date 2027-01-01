@@ -27,6 +27,7 @@ from krux.display import DEFAULT_PADDING, FONT_HEIGHT, BOTTOM_PROMPT_LINE
 from krux.krux_settings import t, Settings
 from krux.encryption import QR_CODE_ITER_MULTIPLE
 from krux import kef
+from krux.kboard import kboard
 from krux.themes import theme
 from krux.pages import (
     Page,
@@ -430,6 +431,12 @@ class EncryptionKey(Page):
         if isinstance(key_string, bytes):
             key_string = hexlify(key_string).decode()
 
+        if kboard.is_lite:
+            # pylint: disable=import-error,no-name-in-module
+            from krux.pages.encrypted_backup import key_strength
+
+            return key_strength(key_string)
+
         if len(key_string) < 8:
             return t("Weak")
 
@@ -531,6 +538,11 @@ class EncryptionKey(Page):
                     color,
                     highlight_prefix=":",
                 )
+                if kboard.is_lite and strength != t("Strong"):
+                    # pylint: disable=import-error,no-name-in-module
+                    from krux.pages.encrypted_backup import draw_advice
+
+                    draw_advice(self.ctx, offset_y + 2 * FONT_HEIGHT)
 
             if self.prompt(t("Proceed?"), BOTTOM_PROMPT_LINE):
                 return key
@@ -679,6 +691,11 @@ class EncryptMnemonic(Page):
         qr_data = base_encode(encrypted_data, 43)
         seed_qr_view = SeedQRView(self.ctx, data=qr_data, title=mnemonic_id)
         seed_qr_view.display_qr(allow_export=True)
+        if kboard.is_lite:
+            # pylint: disable=import-error,no-name-in-module
+            from krux.pages.encrypted_backup import CopyCheck
+
+            CopyCheck(self.ctx).run()
 
 
 class LoadEncryptedMnemonic(Page):

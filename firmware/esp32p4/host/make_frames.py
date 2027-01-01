@@ -3,6 +3,7 @@ QR codes made by Krux itself and metal backup plates, photographed at an angle,
 out of focus, with noise and uneven light.
 OUT=build/host-out make_frames.py path/to/micropython"""
 
+import hashlib
 import json
 import os
 import subprocess
@@ -10,6 +11,7 @@ import sys
 
 import cv2
 import numpy as np
+from Crypto.Cipher import AES
 from plate_art import WORDS_12, WORDS_24, draw_plate
 
 SIZE = 800
@@ -23,12 +25,15 @@ DUMP = """
 import json, sys
 from binascii import a2b_base64, b2a_base64, hexlify, unhexlify
 import qrcode
+from krux.baseconv import base_encode
 from krux.qr import to_qr_codes, FORMAT_NONE, FORMAT_PMOFN, FORMAT_UR
 
 from uUR import UR, Types
 
 psbt = unhexlify(%r)
+sealed = unhexlify(%r)
 codes = {"seed": [qrcode.encode("%s")], "seedqr": [qrcode.encode("0000" * 11 + "0003")], "compact": [qrcode.encode(bytes(16))],
+    "encrypted": [qrcode.encode(base_encode(sealed, 43))],
     "binary": [qrcode.encode(bytes(range(240, 256)))]}
 def parts(data, fmt, width):
     found, total = [], None
@@ -85,11 +90,30 @@ def save(name, frames):
             f.write(frame[top : top + VIEW_H, left : left + VIEW_W].tobytes())
 
 
+def encrypted_seed():
+    """The seed abandon ... about in an encrypted QR code of Krux (KEF, version AES-GCM),
+    made without the code of Krux. The key is "krux" """
+    label, iterations = b"73c5da0a", 100000
+    key = hashlib.pbkdf2_hmac("sha256", b"krux", label, iterations)
+    iv = bytes(range(1, 13))
+    cipher = AES.new(key, AES.MODE_GCM, nonce=iv)
+    text, tag = cipher.encrypt_and_digest(bytes(16))
+    version = 20
+    head = bytes([len(label)]) + label + bytes([version])
+    return head + (iterations // 10000).to_bytes(3, "big") + iv + text + tag[:4]
+
+
 with open(out + "/expected.json") as f:
     expected = json.load(f)
 words = " ".join(["abandon"] * 11 + ["about"])
 run = subprocess.run(
-    [sys.argv[1], "-X", "heapsize=16M", "-c", DUMP % (expected["psbt"], words)],
+    [
+        sys.argv[1],
+        "-X",
+        "heapsize=16M",
+        "-c",
+        DUMP % (expected["psbt"], encrypted_seed().hex(), words),
+    ],
     capture_output=True,
     text=True,
     check=False,
@@ -107,6 +131,7 @@ save("seed", [photo(codes["seed"][0])])
 save("seedqr", [photo(codes["seedqr"][0])])
 save("compact", [photo(codes["compact"][0], width=200)])
 save("binary", [photo(codes["binary"][0], width=200)])
+save("encrypted", [photo(codes["encrypted"][0])])
 save("inverted", [photo(~np.pad(codes["seed"][0], 4))])
 save("psbt_pmofn", [photo(c) for c in codes["psbt_pmofn"]])
 save("psbt_ur", [photo(c, width=420, blur=0.8) for c in codes["psbt_ur"]])

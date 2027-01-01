@@ -20,7 +20,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-from krux.display import FONT_HEIGHT
+from krux.display import BOTTOM_PROMPT_LINE, FONT_HEIGHT
 from krux.krux_settings import t, Settings, THERMAL_ADAFRUIT_TXT
 from krux.pages import (
     Page,
@@ -56,14 +56,21 @@ class MnemonicsView(Page):
 
     def qr_code_backup(self):
         """Handler for the 'QR Code Backup' menu item"""
+        encrypted = [(t("Encrypted QR Code"), self.encrypt_qr_code)]
+        seed_qrs = [
+            ("Compact SeedQR", lambda: self.display_seed_qr(True)),
+            ("SeedQR", self.display_seed_qr),
+        ]
         submenu = Menu(
             self.ctx,
-            [
-                (t("Plaintext QR"), self.display_standard_qr),
-                ("Compact SeedQR", lambda: self.display_seed_qr(True)),
-                ("SeedQR", self.display_seed_qr),
-            ]
-            + kboard.unless_lite([(t("Encrypted QR Code"), self.encrypt_qr_code)]),
+            (
+                # Any phone shows the words of a plaintext QR
+                encrypted + seed_qrs
+                if kboard.is_lite
+                else [(t("Plaintext QR"), self.display_standard_qr)]
+                + seed_qrs
+                + encrypted
+            ),
         )
         submenu.run_loop()
         return MENU_CONTINUE
@@ -188,6 +195,14 @@ class MnemonicsView(Page):
 
     def display_seed_qr(self, binary=False):
         """Display Seed QR with with different view modes"""
+
+        if kboard.is_lite:
+            self.ctx.display.clear()
+            self.ctx.display.draw_centered_text(
+                "This code is not encrypted.\n\nA photo of it is enough to take the coins."
+            )
+            if not self.prompt(t("Proceed?"), BOTTOM_PROMPT_LINE):
+                return MENU_CONTINUE
 
         from krux.pages.qr_view import SeedQRView
 

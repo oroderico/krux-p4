@@ -12,10 +12,10 @@ mkdir -p "$out/reboot"
 "$python" "$here/../selftest/make_vectors.py" "$out"
 OUT="$out" "$python" "$here/make_psbt.py"
 
-if [ "$BOARD" = wave_s3_2 ]; then # Krux Lite: no SD card, nothing encrypted
+if [ "$BOARD" = wave_s3_2 ]; then # Krux Lite: no SD card, no seed stored
     OUT="$out" "$python" "$here/make_frames.py" "$build/host-$BOARD/micropython"
     "$here/run.sh" vectors lite_menus lite_sign lite_camera lite_layout held crash
-    "$here/run.sh" lite_new_seed lite_new_seed_d6 lite_new_seed_24 lite_numbers lite_new_words lite_new_words_24
+    "$here/run.sh" lite_new_seed lite_new_seed_d6 lite_new_seed_24 lite_numbers lite_new_words lite_new_words_24 lite_encrypted
     tail -1 "$out/lite_sign.log" | grep -q "POWER OFF"
     exit 0
 fi

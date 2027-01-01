@@ -39,14 +39,11 @@ EMBIT_EXCLUDED = (
 # What Krux Lite leaves out. Its menus do not lead there (see kboard.unless_lite). The
 # files of lite/ take the place of the first two.
 LITE_EXCLUDED = (
-    "krux/pages/encryption_ui.py",
     "krux/translations/",
     "krux/encryption.py",
     "krux/firmware.py",
-    "krux/kef.py",
     "krux/printers/",
     "krux/rotary.py",
-    "krux/pages/capture_entropy.py",
     "krux/pages/datum_tool.py",
     "krux/pages/device_tests.py",
     "krux/pages/file_manager.py",
