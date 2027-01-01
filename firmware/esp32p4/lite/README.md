@@ -2,12 +2,14 @@
 
 The poor man's Krux: only the essential features, on a small and cheap board.
 
-> **Unofficial and unaudited. A proof of concept, not recommended for use.** Testnet coins
+> **Unofficial. A proof of concept, not recommended for use.** Testnet coins
 > and throwaway seeds only: do not load a seed that holds real bitcoin, now or later. For a
 > working device, use the [official Krux project](https://github.com/selfcustody/krux).
 >
-> **Use at your own risk.** This is an experiment, not a product. It has not been audited,
-> it comes with no warranty, and its authors are not responsible for lost funds.
+> **Use at your own risk.** This is an experiment, not a product. It has not been
+> independently audited (there is a self-review, done with the help of AI and tested on the
+> board, in [SECURITY-AUDIT.md](SECURITY-AUDIT.md)), it comes with no warranty, and its authors
+> are not responsible for lost funds.
 >
 > It is not a release of the Krux project, nor affiliated with it or endorsed by it. Please
 > report problems with it here, not to them.
@@ -34,6 +36,11 @@ It is meant for trying things out and for learning. To keep real money, use a de
   the board in hand for a minute can put another firmware in it, and nothing would tell.
 - There is no secure element, and no tamper check.
 
+A self-review of these and other points, with the attacks that were tried and the risks that
+remain, is in [SECURITY-AUDIT.md](SECURITY-AUDIT.md). It was done with the help of AI and
+partly on the physical board, and has not been reviewed by an independent person, so it does
+not replace an external audit.
+
 ## What it has
 
 A board asks for it with `"lite": True` in the `krux` part of its `board.py`, and by using
@@ -47,17 +54,33 @@ It is amnesic: the seed is never stored, encrypted or not. Only the settings are
 the flash.
 
 - **Has:** seed loaded from a QR code or typed, as words or word numbers, new seed from
-  coin flips, D6 rolls or chosen words, passphrase, mainnet and testnet, Native Segwit and
-  Taproot single-sig, extended public key, address check, PSBT signing over QR codes with
-  all the warnings of Krux, backup as words, word numbers or QR code, themes, brightness,
-  screensaver and automatic shutdown.
-- **Leaves out:** SD card, printers, metal plates and other seed formats, encryption,
-  multisig and miniscript (whose transactions it refuses), wallet descriptors, BIP85,
-  Mnemonic XOR, message signing, tools, tamper check, entropy from the camera, D20 and
-  the other languages.
+  coin flips, D6 rolls or chosen words, passphrase, testnet (the default) and mainnet,
+  Native Segwit and Taproot single-sig, extended public key, address check, PSBT signing over QR codes with
+  all the warnings of Krux, backup as words, word numbers, SeedQR, Compact SeedQR or
+  encrypted QR code, themes, brightness, screensaver and automatic shutdown.
+- **Leaves out:** SD card, printers, metal plates and other seed formats, plaintext QR
+  backup (it can still be loaded), encrypted seeds stored on the device, multisig and
+  miniscript (whose transactions it refuses), wallet descriptors, BIP85, Mnemonic XOR,
+  message signing, tools, tamper check, new seeds from the camera, D20 and the other
+  languages.
 
 The files here take the place of Krux's own ones of the same name, except for the two of
-`new_mnemonic/`, which only Krux Lite has. The menus are filtered by `kboard.is_lite`.
+`new_mnemonic/` and `encrypted_backup.py`, which only Krux Lite has. The menus are filtered
+by `kboard.is_lite`.
+
+The About page shows the commit of the build, with a `+` when it had changes that were not
+committed.
+
+## The encrypted QR code
+
+It is the only backup here that a photo does not give away, and only as good as its key:
+whoever has the code can try keys without limit, away from the device. So Krux Lite is
+stricter than Krux about what it calls a strong key, and asks for 6 random words. It warns,
+but does not refuse a weak one.
+
+After showing the code, it offers to read the copy that was made of it, with the key typed
+again, and says whether it opens the same seed. Keep the words somewhere else too: without
+the key, the code is lost.
 
 ## New seeds that can be checked by hand
 
